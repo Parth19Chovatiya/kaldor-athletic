@@ -17,6 +17,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Drawer } from "@/components/Drawer";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { formatInr, mintDynamicQrToken, useKaldor } from "@/lib/kaldor-store";
 import type { GstInvoice } from "@/types/kaldor";
 
@@ -342,6 +343,14 @@ export function MemberPassDrawer({
                   : "Notify me when it clears"}
               </button>
             ) : null}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-alt)]/45 px-4 py-3">
+            <div>
+              <p className="text-xs font-semibold text-[var(--ink)]">Keep your pass on your home screen</p>
+              <p className="text-[11px] text-[var(--ink-muted)]">Opens fullscreen with offline support.</p>
+            </div>
+            <InstallAppButton variant="dark" className="shrink-0" />
           </div>
         </div>
       ) : null}

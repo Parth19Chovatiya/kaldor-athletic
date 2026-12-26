@@ -63,13 +63,13 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
           >
             <X className="size-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-7">{children}</div>
+        <div className="safe-pb flex-1 overflow-x-hidden overflow-y-auto px-4 py-5 sm:px-7 sm:py-6">{children}</div>
       </div>
     </div>
   );

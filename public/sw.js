@@ -1,5 +1,17 @@
-const CACHE = "kaldor-athletic-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.svg", "/images/hero-gym.jpg"];
+const CACHE = "kaldor-athletic-v2";
+const SHELL = [
+  "/",
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/apple-touch-icon.png",
+  "/images/hero-gym.jpg",
+  "/images/philosophy-studio.jpg",
+  "/images/space-weights.jpg",
+  "/images/space-conditioning.jpg",
+  "/images/space-recovery.jpg",
+  "/images/space-coaching.jpg",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => undefined));
@@ -24,6 +36,6 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("/")))
   );
 });

@@ -42,15 +42,15 @@ export function InvoicePrintView({
       onClick={onClose}
     >
       <div
-        className="print-only-invoice relative w-full max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-7 text-[var(--ink)] shadow-2xl sm:p-10"
+        className="print-only-invoice relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 text-[var(--ink)] shadow-2xl sm:p-10"
         onClick={(e) => e.stopPropagation()}
         data-testid="gst-invoice-view"
       >
-        <div className="no-print absolute right-6 top-6 flex items-center gap-2">
+        <div className="no-print mb-4 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)] hover:bg-[var(--accent)]"
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--surface)] hover:bg-[var(--accent)]"
           >
             <Printer className="size-3.5" /> Print / PDF
           </button>
@@ -58,7 +58,7 @@ export function InvoicePrintView({
             type="button"
             onClick={onClose}
             aria-label="Close invoice"
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)]"
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)]"
           >
             <X className="size-4" />
           </button>
@@ -73,7 +73,7 @@ export function InvoicePrintView({
             <p className="mt-1 max-w-xs text-xs text-[var(--ink-muted)]">{invoice.clubAddress}</p>
             <p className="tabular-nums-mono mt-1 text-xs text-[var(--ink)]">GSTIN: {invoice.clubGstin}</p>
           </div>
-          <span className="mt-10 rounded-full border border-[var(--ok)] px-4 py-1 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ok)]">
+          <span className="self-start rounded-full border border-[var(--ok)] px-4 py-1 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ok)]">
             PAID
           </span>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check, Clock, MapPin } from "lucide-react";
 import { Header } from "@/components/Header";
 import { CountUpStat, Reveal } from "@/components/Reveal";
@@ -8,6 +8,8 @@ import { TrialDrawer } from "@/components/TrialDrawer";
 import { MemberPassDrawer } from "@/components/MemberPassDrawer";
 import { OpsDrawer } from "@/components/OpsDrawer";
 import { InvoicePrintView } from "@/components/InvoicePrintView";
+import { InstallAppButton } from "@/components/InstallAppButton";
+import { MobileAppDock } from "@/components/MobileAppDock";
 import { formatInr, useKaldor } from "@/lib/kaldor-store";
 import type { GstInvoice } from "@/types/kaldor";
 
@@ -55,8 +57,30 @@ export function KaldorSite() {
 
   const openTrial = (planName?: string) => {
     setTrialPlan(planName);
+    setPassOpen(false);
+    setOpsOpen(false);
     setTrialOpen(true);
   };
+
+  useEffect(() => {
+    const syncHash = () => {
+      const h = window.location.hash;
+      if (h === "#pass") {
+        setOpsOpen(false);
+        setTrialOpen(false);
+        setPassOpen(true);
+      } else if (h === "#ops") {
+        setPassOpen(false);
+        setTrialOpen(false);
+        setOpsOpen(true);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  const activeDrawer = passOpen ? "pass" : opsOpen ? "ops" : trialOpen ? "trial" : "none";
 
   const statusDot =
     floor.resolved === "full"
@@ -74,12 +98,20 @@ export function KaldorSite() {
       />
 
       {/* ============================ HERO ============================ */}
-      <section className="no-print relative flex min-h-[88vh] flex-col justify-between overflow-hidden">
+      <section className="no-print relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden">
         <div className="absolute inset-0">
           <EditorialImage src="/images/hero-gym.jpg" alt="Sunlit Kaldor Athletic travertine strength hall" />
           <div
             aria-hidden="true"
-            className="absolute inset-0"
+            className="absolute inset-0 sm:hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(246,243,238,0.88) 0%, rgba(246,243,238,0.78) 52%, rgba(246,243,238,0.92) 100%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 hidden sm:block"
             style={{
               background:
                 "linear-gradient(96deg, rgba(246,243,238,0.92) 0%, rgba(246,243,238,0.74) 38%, rgba(246,243,238,0.16) 72%, rgba(30,27,24,0.08) 100%)",
@@ -94,9 +126,9 @@ export function KaldorSite() {
           />
         </div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-16 pt-20 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pb-10 pt-14 sm:px-6 sm:pb-16 sm:pt-20 lg:px-8">
           <div className="max-w-xl">
-            <h1 className="font-display text-6xl font-medium leading-[0.95] tracking-tight text-[var(--ink)] sm:text-7xl lg:text-[5.5rem]">
+            <h1 className="font-display text-[3.1rem] font-medium leading-[0.96] tracking-tight text-[var(--ink)] sm:text-7xl lg:text-[5.5rem]">
               Built for <span className="italic text-[var(--accent)]">quiet</span> strength.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
@@ -123,7 +155,7 @@ export function KaldorSite() {
         </div>
 
         {/* Clean Bottom Status Strip */}
-        <div className="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]/92 backdrop-blur-md">
+        <div className="relative z-10 border-t border-[var(--line)] bg-[var(--surface)]/92 pb-20 backdrop-blur-md md:pb-0">
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-4 py-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 font-medium text-[var(--ink)]">
@@ -147,7 +179,7 @@ export function KaldorSite() {
       </section>
 
       {/* ========================= PHILOSOPHY ========================= */}
-      <section id="philosophy" className="no-print border-b border-[var(--line)] px-4 py-24 sm:px-6 lg:px-8">
+      <section id="philosophy" className="no-print border-b border-[var(--line)] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-12">
           <Reveal className="flex flex-col gap-8 lg:col-span-7">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">
@@ -201,7 +233,7 @@ export function KaldorSite() {
       </section>
 
       {/* =========================== SPACES =========================== */}
-      <section id="spaces" className="no-print bg-[var(--surface-alt)]/55 px-4 py-24 sm:px-6 lg:px-8">
+      <section id="spaces" className="no-print bg-[var(--surface-alt)]/55 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <Reveal className="mb-16 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--accent)]">
@@ -253,7 +285,7 @@ export function KaldorSite() {
       </section>
 
       {/* ========================= MEMBERSHIP ========================= */}
-      <section id="membership" className="no-print px-4 py-24 sm:px-6 lg:px-8">
+      <section id="membership" className="no-print px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <Reveal className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-xl">
@@ -331,7 +363,7 @@ export function KaldorSite() {
       </section>
 
       {/* =========================== FOOTER =========================== */}
-      <footer className="no-print border-t border-[var(--line)] bg-[var(--surface-alt)]/55 px-4 py-16 sm:px-6 lg:px-8">
+      <footer className="no-print border-t border-[var(--line)] bg-[var(--surface-alt)]/55 px-4 pb-28 pt-14 sm:px-6 md:py-16 lg:px-8">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--ink)]">
@@ -371,14 +403,39 @@ export function KaldorSite() {
             <button type="button" onClick={() => openTrial()} className="cursor-pointer text-left hover:text-[var(--accent)]">
               Book Trial
             </button>
+            <div className="pt-2">
+              <InstallAppButton variant="outline" />
+            </div>
           </div>
         </div>
 
         <div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-6 text-xs text-[var(--ink-muted)]">
           <p>© {new Date().getFullYear()} Kaldor Athletic. All rights reserved.</p>
-          <p className="font-mono text-[10px] uppercase tracking-widest">All-in-One Single Page PWA</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest">Installable Web App · PWA</p>
         </div>
       </footer>
+
+      {/* ==================== MOBILE APP DOCK ==================== */}
+      <MobileAppDock
+        activeDrawer={activeDrawer}
+        onHome={() => {
+          setPassOpen(false);
+          setOpsOpen(false);
+          setTrialOpen(false);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onOpenPass={() => {
+          setOpsOpen(false);
+          setTrialOpen(false);
+          setPassOpen(true);
+        }}
+        onOpenOps={() => {
+          setPassOpen(false);
+          setTrialOpen(false);
+          setOpsOpen(true);
+        }}
+        onOpenTrial={() => openTrial()}
+      />
 
       {/* ==================== ALL-IN-ONE DRAWERS ==================== */}
       <TrialDrawer open={trialOpen} onClose={() => setTrialOpen(false)} planInterest={trialPlan} />

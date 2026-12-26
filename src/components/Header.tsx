@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { FloorStatusPill } from "@/components/FloorStatusPill";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 interface HeaderProps {
   onOpenTrial: () => void;
@@ -17,11 +18,11 @@ export function Header({ onOpenTrial, onOpenPass, onOpenOps }: HeaderProps) {
     <header className="no-print sticky top-0 z-40 border-b border-[var(--line)]/80 bg-[var(--bg)]/88 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Monogram + Wordmark */}
-        <a href="#top" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-          <span className="font-display flex size-8 items-center justify-center rounded-full border border-[var(--ink)]/20 bg-[var(--surface)] text-lg font-medium text-[var(--ink)]">
+        <a href="#top" className="flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap sm:gap-2.5">
+          <span className="font-display flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--ink)]/20 bg-[var(--surface)] text-lg font-medium text-[var(--ink)]">
             K
           </span>
-          <span className="text-[13px] font-semibold uppercase tracking-[0.22em] text-[var(--ink)]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink)] sm:text-[13px] sm:tracking-[0.22em]">
             Kaldor Athletic
           </span>
         </a>
@@ -74,7 +75,7 @@ export function Header({ onOpenTrial, onOpenPass, onOpenOps }: HeaderProps) {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
           >
             {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
@@ -124,6 +125,9 @@ export function Header({ onOpenTrial, onOpenPass, onOpenOps }: HeaderProps) {
               >
                 Book Trial Pass
               </button>
+              <div className="w-full pt-1">
+                <InstallAppButton variant="outline" className="w-full py-2.5" />
+              </div>
             </div>
           </nav>
         </div>

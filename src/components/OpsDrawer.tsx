@@ -424,8 +424,8 @@ export function OpsDrawer({
       subtitle="Unified club command"
       maxWidthClass="max-w-2xl"
     >
-      {/* 5 Tabs */}
-      <div className="mb-6 flex flex-wrap gap-1 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-1 sm:rounded-full">
+      {/* 5 Tabs — single scrollable row on narrow phones */}
+      <div className="no-scrollbar mb-6 flex flex-nowrap gap-1 overflow-x-auto rounded-full border border-[var(--line)] bg-[var(--bg)] p-1 sm:flex-wrap sm:overflow-visible">
         {([
           { id: "floor", label: "Floor Status" },
           { id: "gate", label: "QR Gate" },
@@ -441,7 +441,7 @@ export function OpsDrawer({
               setTab(t.id);
               setNotice(null);
             }}
-            className={`flex-1 cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium transition-colors ${
+            className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium transition-colors sm:flex-1 sm:px-3 ${
               tab === t.id
                 ? "bg-[var(--ink)] text-[var(--surface)]"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -962,20 +962,23 @@ export function OpsDrawer({
               className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm font-medium outline-none focus:border-[var(--accent)]"
             />
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               {draftProgram.exercises.map((ex) => (
-                <div key={ex.id} className="grid grid-cols-12 items-center gap-1.5">
+                <div
+                  key={ex.id}
+                  className="grid grid-cols-12 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2.5 sm:gap-1.5 sm:border-0 sm:bg-transparent sm:p-0"
+                >
                   <input
                     value={ex.name}
                     onChange={(e) => updateExerciseField(ex.id, "name", e.target.value)}
                     placeholder="Movement"
-                    className="col-span-5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs"
+                    className="col-span-12 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-2 text-xs sm:col-span-5 sm:bg-[var(--surface)] sm:py-1.5"
                   />
                   <input
                     value={ex.prescription}
                     onChange={(e) => updateExerciseField(ex.id, "prescription", e.target.value)}
                     placeholder="Sets × reps"
-                    className="col-span-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs"
+                    className="col-span-7 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-2 text-xs sm:col-span-4 sm:bg-[var(--surface)] sm:py-1.5"
                   />
                   <input
                     type="number"
@@ -983,13 +986,13 @@ export function OpsDrawer({
                     value={ex.restSec}
                     onChange={(e) => updateExerciseField(ex.id, "restSec", Number(e.target.value) || 60)}
                     aria-label="Rest seconds"
-                    className="tabular-nums-mono col-span-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-xs"
+                    className="tabular-nums-mono col-span-3 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2 py-2 text-xs sm:col-span-2 sm:bg-[var(--surface)] sm:py-1.5"
                   />
                   <button
                     type="button"
                     aria-label="Remove exercise"
                     onClick={() => removeExercise(ex.id)}
-                    className="col-span-1 flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-[var(--ink-muted)] hover:text-[var(--alert)]"
+                    className="col-span-2 flex min-h-[34px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-[var(--ink-muted)] hover:text-[var(--alert)] sm:col-span-1"
                   >
                     <Trash2 className="size-3.5" />
                   </button>

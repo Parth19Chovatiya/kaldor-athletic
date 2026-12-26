@@ -31,11 +31,22 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "KALDOR ATHLETIC — Sunlit Strength & Wellness Club",
   description:
-    "An architectural wellness and strength club built for quiet strength. All-in-one club showcase, digital member pass, QR gate, and UPI/GST operations.",
+    "An architectural wellness and strength club built for quiet strength. Installable web app with dynamic QR member pass, coach studio, QR gate, and UPI/GST operations.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Kaldor",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   icons: {
-    icon: "/icons/icon-192.svg",
-    apple: "/icons/icon-192.svg",
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -43,6 +54,7 @@ export const viewport: Viewport = {
   themeColor: "#F6F3EE",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
