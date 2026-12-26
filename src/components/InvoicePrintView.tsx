@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Printer, X } from "lucide-react";
 import { formatInr } from "@/lib/kaldor-store";
 import type { GstInvoice } from "@/types/kaldor";
@@ -11,6 +12,19 @@ export function InvoicePrintView({
   invoice: GstInvoice | null;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!invoice) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [invoice, onClose]);
+
   if (!invoice) return null;
 
   const dateLabel = new Intl.DateTimeFormat("en-IN", {

@@ -18,12 +18,15 @@ import type {
   KaldorState,
   LeadStatus,
   MemberProfile,
+  MemberProgram,
+  MembershipPlan,
   PaymentProof,
   ResolvedFloor,
   TrialLead,
+  WhatsAppLog,
 } from "@/types/kaldor";
 
-const STORAGE_KEY = "kaldor-athletic-state-v1";
+const STORAGE_KEY = "kaldor-athletic-state-v2";
 
 export function formatInr(amount: number, decimals = 0): string {
   return new Intl.NumberFormat("en-IN", {
@@ -45,8 +48,40 @@ function addDaysIso(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString();
 }
 
+function hoursAgoIso(hours: number): string {
+  return new Date(Date.now() - hours * 3_600_000).toISOString();
+}
+
+function getIstHour(date: Date = new Date()): number {
+  return (
+    Number(
+      new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        hour12: false,
+      }).format(date)
+    ) % 24
+  );
+}
+
+export function mintDynamicQrToken(member: MemberProfile): { token: string; exp: number } {
+  const nonce = Math.random().toString(36).slice(2, 10).toUpperCase();
+  const exp = Math.floor(Date.now() / 1000) + 90;
+  return { token: `KLD1.${member.code}.${nonce}.${exp}`, exp };
+}
+
 function makeSeedState(): KaldorState {
   const paidGst = calcGst(16500);
+  const defaultSplit = {
+    Mon: "Lower Strength",
+    Tue: "Upper Hypertrophy",
+    Wed: "Zone 2 & Mobility",
+    Thu: "Posterior Chain",
+    Fri: "Push Power",
+    Sat: "Conditioning Deck",
+    Sun: "Recovery Suite",
+  };
+
   return {
     clubName: "KALDOR ATHLETIC",
     clubAddress: "14, Sector 11 Promenade, Gandhinagar, Gujarat 382011",
@@ -164,6 +199,7 @@ function makeSeedState(): KaldorState {
         status: "active",
         validUntilIso: addDaysIso(48),
         ptCreditsRemaining: 2,
+        complianceStreak: 18,
       },
       {
         id: "mem-2",
@@ -174,7 +210,8 @@ function makeSeedState(): KaldorState {
         slot: "Off-Peak (11:00–16:00)",
         status: "active",
         validUntilIso: addDaysIso(21),
-        ptCreditsRemaining: 0,
+        ptCreditsRemaining: 1,
+        complianceStreak: 12,
       },
       {
         id: "mem-3",
@@ -186,14 +223,55 @@ function makeSeedState(): KaldorState {
         status: "overdue",
         validUntilIso: addDaysIso(-3),
         ptCreditsRemaining: 1,
+        complianceStreak: 5,
       },
     ],
     activeMemberId: "mem-1",
-    training: [
-      { id: "tr-1", name: "Tempo Back Squat (3-1-1)", prescription: "4 × 5 · 75% 1RM", restSec: 150, done: true },
-      { id: "tr-2", name: "Romanian Deadlift", prescription: "3 × 8 · Smooth eccentric", restSec: 120, done: false },
-      { id: "tr-3", name: "Single-Arm Kettlebell Row", prescription: "3 × 10 / side", restSec: 75, done: false },
-      { id: "tr-4", name: "Curved Treadmill Zone 2 Walk", prescription: "12 min · Nasal breathing", restSec: 60, done: false },
+    programs: [
+      {
+        memberId: "mem-1",
+        title: "Lower Strength & Tempo",
+        exercises: [
+          { id: "tr-1", name: "Tempo Back Squat (3-1-1)", prescription: "4 × 5 · 75% 1RM", restSec: 150, done: true },
+          { id: "tr-2", name: "Romanian Deadlift", prescription: "3 × 8 · Smooth eccentric", restSec: 120, done: false },
+          { id: "tr-3", name: "Single-Arm Kettlebell Row", prescription: "3 × 10 / side", restSec: 75, done: false },
+          { id: "tr-4", name: "Curved Treadmill Zone 2 Walk", prescription: "12 min · Nasal breathing", restSec: 60, done: false },
+        ],
+        diet: [
+          { id: "d-1", meal: "Morning Fuel", detail: "Sourdough toast, 3 eggs, black coffee", proteinG: 26, done: true },
+          { id: "d-2", meal: "Post-Training", detail: "Whey isolate + banana + sea salt", proteinG: 32, done: false },
+          { id: "d-3", meal: "Lunch", detail: "Grilled paneer bowl, millet & herbs", proteinG: 38, done: false },
+          { id: "d-4", meal: "Dinner", detail: "Herb-roasted chicken / tofu & greens", proteinG: 44, done: false },
+        ],
+        macros: { protein: 140, carbs: 215, fats: 58 },
+        weeklySplit: defaultSplit,
+      },
+      {
+        memberId: "mem-2",
+        title: "Upper Balance & Mobility",
+        exercises: [
+          { id: "tr-21", name: "Incline Dumbbell Press", prescription: "4 × 8 · Controlled pause", restSec: 120, done: false },
+          { id: "tr-22", name: "Chest-Supported Row", prescription: "3 × 10", restSec: 90, done: false },
+          { id: "tr-23", name: "Thoracic Rotation Flow", prescription: "2 × 8 / side", restSec: 45, done: true },
+        ],
+        diet: [
+          { id: "d-21", meal: "Midday Meal", detail: "Dal chilla + hung curd", proteinG: 30, done: true },
+          { id: "d-22", meal: "Evening Plate", detail: "Grilled fish / tempeh + roasted roots", proteinG: 42, done: false },
+        ],
+        macros: { protein: 155, carbs: 230, fats: 62 },
+        weeklySplit: defaultSplit,
+      },
+      {
+        memberId: "mem-3",
+        title: "Strength Foundation",
+        exercises: [
+          { id: "tr-31", name: "Goblet Squat", prescription: "3 × 10", restSec: 90, done: false },
+          { id: "tr-32", name: "Trap Bar Deadlift", prescription: "3 × 6", restSec: 120, done: false },
+        ],
+        diet: [{ id: "d-31", meal: "Balanced Plate", detail: "Greek yogurt bowl + berries", proteinG: 24, done: false }],
+        macros: { protein: 120, carbs: 185, fats: 50 },
+        weeklySplit: defaultSplit,
+      },
     ],
     payments: [
       {
@@ -208,7 +286,7 @@ function makeSeedState(): KaldorState {
         upiHandle: "rhea.mehta@okaxis",
         screenshotDataUrl: null,
         status: "pending",
-        createdAt: new Date(Date.now() - 3_600_000).toISOString(),
+        createdAt: hoursAgoIso(1),
       },
       {
         id: "pay-2",
@@ -254,7 +332,7 @@ function makeSeedState(): KaldorState {
         preferredSlot: "Morning (05:30–11:00)",
         planInterest: "All-Access",
         status: "New",
-        createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+        createdAt: hoursAgoIso(2),
       },
       {
         id: "lead-2",
@@ -263,18 +341,29 @@ function makeSeedState(): KaldorState {
         preferredSlot: "Off-Peak (11:00–16:00)",
         planInterest: "Off-Peak",
         status: "Trial Booked",
-        createdAt: new Date(Date.now() - 18 * 3_600_000).toISOString(),
+        createdAt: hoursAgoIso(18),
       },
     ],
     gateEvents: [
+      { id: "ge-1", memberName: "Anaya Patel", memberCode: "KLD-104", zone: "Free Weights & Platforms", verdict: "allowed", note: "Active All-Access pass verified", method: "qr", timestamp: hoursAgoIso(0.4) },
+      { id: "ge-2", memberName: "Devansh Shah", memberCode: "KLD-112", zone: "Conditioning Deck", verdict: "allowed", note: "Quiet window check-in", method: "qr", timestamp: hoursAgoIso(1.5) },
+      { id: "ge-3", memberName: "Anaya Patel", memberCode: "KLD-104", zone: "Mobility & Recovery", verdict: "allowed", note: "Morning session", method: "qr", timestamp: hoursAgoIso(5) },
+      { id: "ge-4", memberName: "Devansh Shah", memberCode: "KLD-112", zone: "Free Weights & Platforms", verdict: "allowed", note: "Manual lookup", method: "manual", timestamp: hoursAgoIso(6) },
+      { id: "ge-5", memberName: "Rhea Mehta", memberCode: "KLD-119", zone: "Private Coaching", verdict: "override", note: "Owner override: grace while UPI settles", method: "manual", timestamp: hoursAgoIso(8) },
+    ],
+    auditLogs: [
+      { id: "aud-1", action: "CHECKIN_OVERRIDE", detail: "Rhea Mehta (KLD-119) admitted during UPI grace window", timestamp: hoursAgoIso(8) },
+      { id: "aud-2", action: "PAYMENT_APPROVED", detail: "Issued GST invoice KLD-202612-0041 for Anaya Patel (₹16,500)", timestamp: addDaysIso(-12) },
+    ],
+    notifications: [
       {
-        id: "ge-1",
-        memberName: "Anaya Patel",
-        memberCode: "KLD-104",
-        verdict: "allowed",
-        note: "Active All-Access pass verified",
-        method: "qr",
-        timestamp: new Date(Date.now() - 22 * 60_000).toISOString(),
+        id: "wa-1",
+        eventType: "renewal_7d",
+        recipientName: "Devansh Shah",
+        recipientPhone: "+91 98981 77234",
+        message: "Warm reminder: your Off-Peak pass at Kaldor Athletic has 21 days remaining.",
+        mode: "stub",
+        timestamp: hoursAgoIso(4),
       },
     ],
     waitlistSubscribed: false,
@@ -295,17 +384,30 @@ interface KaldorContextValue {
   state: KaldorState;
   floor: ComputedFloor;
   activeMember: MemberProfile;
-  supabaseReady: boolean;
+  activeProgram: MemberProgram;
+  setActiveMemberId: (id: string) => void;
   setFloorStatus: (override: FloorOverride, expiresMins: number | null, note: string) => void;
   addLead: (input: { name: string; phone: string; preferredSlot: AccessSlot; planInterest?: string }) => TrialLead;
   updateLeadStatus: (leadId: string, status: LeadStatus) => void;
   toggleTrainingItem: (id: string) => void;
+  toggleDietItem: (id: string) => void;
   toggleWaitlist: () => void;
   submitPaymentProof: (input: { planId: string; utr: string; upiHandle: string; screenshotDataUrl: string | null }) => { ok: boolean; error?: string };
   approvePayment: (paymentId: string) => { alreadyApproved: boolean; invoice?: GstInvoice };
   rejectPayment: (paymentId: string, reason: string) => void;
+  savePlan: (plan: Omit<MembershipPlan, "id"> & { id?: string }) => void;
+  deletePlan: (planId: string) => void;
   requestFreeze: (note: string) => void;
-  checkInMember: (lookup: string, method: "qr" | "manual", overrideReason?: string) => GateEvent | null;
+  assignSlot: (memberId: string, slot: AccessSlot) => void;
+  deductPtCredit: (memberId: string) => void;
+  saveProgram: (program: MemberProgram) => void;
+  sendWhatsAppEvent: (eventType: WhatsAppLog["eventType"], name: string, phone: string, message: string) => void;
+  checkInMember: (
+    lookup: string,
+    method: GateEvent["method"],
+    zone?: string,
+    overrideReason?: string
+  ) => GateEvent | null;
 }
 
 const KaldorContext = createContext<KaldorContextValue | null>(null);
@@ -319,29 +421,21 @@ function getSupabase() {
 
 export function KaldorProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<KaldorState>(makeSeedState);
-  const supabaseReady = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as KaldorState;
-        if (parsed?.clubName && Array.isArray(parsed.plans)) setState(parsed);
+        if (parsed?.clubName && Array.isArray(parsed.programs)) setState(parsed);
       }
     } catch {
-      // keep seed state
+      // keep seed
     }
 
     const sb = getSupabase();
     if (!sb) return;
-    const ch = sb
-      .channel("kaldor-floor-sync")
-      .on("postgres_changes", { event: "*", schema: "public", table: "gyms" }, () => {
-        // Live Supabase row update hook when env vars are wired
-      })
-      .subscribe();
+    const ch = sb.channel("kaldor-sync-live").subscribe();
     return () => {
       void sb.removeChannel(ch);
     };
@@ -351,17 +445,17 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
     setState(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      const bc = new BroadcastChannel("kaldor-sync");
+      const bc = new BroadcastChannel("kaldor-sync-v2");
       bc.postMessage({ at: Date.now() });
       bc.close();
     } catch {
-      // ignore storage quota errors
+      // ignore quota errors
     }
   }, []);
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
-    const bc = new BroadcastChannel("kaldor-sync");
+    const bc = new BroadcastChannel("kaldor-sync-v2");
     bc.onmessage = () => {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -372,6 +466,26 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
     };
     return () => bc.close();
   }, []);
+
+  const withAudit = (prev: KaldorState, action: string, detail: string) => [
+    { id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, action, detail, timestamp: new Date().toISOString() },
+    ...prev.auditLogs,
+  ];
+
+  const makeWaLog = (
+    eventType: WhatsAppLog["eventType"],
+    recipientName: string,
+    recipientPhone: string,
+    message: string
+  ): WhatsAppLog => ({
+    id: `wa-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    eventType,
+    recipientName,
+    recipientPhone,
+    message,
+    mode: "stub",
+    timestamp: new Date().toISOString(),
+  });
 
   const floor = useMemo<ComputedFloor>(() => {
     const expired =
@@ -387,7 +501,7 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         label: "Full",
         liveCount: state.capacity,
         capacity: state.capacity,
-        note: state.floorNote || "At capacity — join the waitlist and we will notify you when space opens.",
+        note: state.floorNote || "At capacity — tap Notify Me to receive a quiet-floor alert.",
         quietWindow: state.quietWindow,
         expiresAt: state.floorExpiresAt,
       };
@@ -398,7 +512,7 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         label: "Busy",
         liveCount: Math.max(baseAthletes, Math.round(state.capacity * 0.78)),
         capacity: state.capacity,
-        note: state.floorNote || "Lively hour across platforms. Recovery and Conditioning bays remain comfortable.",
+        note: state.floorNote || "Lively hour across platforms. Recovery remains calm.",
         quietWindow: state.quietWindow,
         expiresAt: state.floorExpiresAt,
       };
@@ -419,19 +533,42 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
     [state.members, state.activeMemberId]
   );
 
+  const activeProgram = useMemo(
+    () => state.programs.find((p) => p.memberId === activeMember.id) ?? state.programs[0],
+    [state.programs, activeMember.id]
+  );
+
+  const setActiveMemberId = useCallback(
+    (id: string) => persist({ ...state, activeMemberId: id }),
+    [persist, state]
+  );
+
   const setFloorStatus = useCallback(
     (override: FloorOverride, expiresMins: number | null, note: string) => {
       const expiresAt =
         override !== "auto" && expiresMins ? new Date(Date.now() + expiresMins * 60_000).toISOString() : null;
+      const clearedFromBusy = state.floorOverride !== "auto" && override === "auto" && state.waitlistSubscribed;
+      const extraWa = clearedFromBusy
+        ? [
+            makeWaLog(
+              "floor_cleared",
+              activeMember.name,
+              activeMember.phone,
+              "Floor is Quiet again at Kaldor Athletic — oak platforms are open."
+            ),
+          ]
+        : [];
       persist({
         ...state,
         floorOverride: override,
         floorExpiresAt: expiresAt,
         floorNote: note.trim(),
         waitlistSubscribed: override === "auto" ? false : state.waitlistSubscribed,
+        auditLogs: withAudit(state, "FLOOR_STATUS", `Set floor to ${override.toUpperCase()}${expiresMins && override !== "auto" ? ` (${expiresMins}m)` : ""}`),
+        notifications: [...extraWa, ...state.notifications],
       });
     },
-    [persist, state]
+    [activeMember.name, activeMember.phone, persist, state]
   );
 
   const addLead = useCallback(
@@ -445,7 +582,15 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         status: "New",
         createdAt: new Date().toISOString(),
       };
-      persist({ ...state, leads: [lead, ...state.leads] });
+      persist({
+        ...state,
+        leads: [lead, ...state.leads],
+        notifications: [
+          makeWaLog("trial_lead", lead.name, lead.phone, `Trial pass reserved (${lead.preferredSlot}) at Kaldor Athletic.`),
+          ...state.notifications,
+        ],
+        auditLogs: withAudit(state, "LEAD_CREATED", `Trial pass reserved for ${lead.name}`),
+      });
       return lead;
     },
     [persist, state]
@@ -465,10 +610,28 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       persist({
         ...state,
-        training: state.training.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+        programs: state.programs.map((prog) =>
+          prog.memberId === activeMember.id
+            ? { ...prog, exercises: prog.exercises.map((e) => (e.id === id ? { ...e, done: !e.done } : e)) }
+            : prog
+        ),
       });
     },
-    [persist, state]
+    [activeMember.id, persist, state]
+  );
+
+  const toggleDietItem = useCallback(
+    (id: string) => {
+      persist({
+        ...state,
+        programs: state.programs.map((prog) =>
+          prog.memberId === activeMember.id
+            ? { ...prog, diet: prog.diet.map((d) => (d.id === id ? { ...d, done: !d.done } : d)) }
+            : prog
+        ),
+      });
+    },
+    [activeMember.id, persist, state]
   );
 
   const toggleWaitlist = useCallback(() => {
@@ -508,10 +671,7 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
       const existing = state.payments.find((p) => p.id === paymentId);
       if (!existing) return { alreadyApproved: false };
       if (existing.status === "approved") {
-        return {
-          alreadyApproved: true,
-          invoice: state.invoices.find((i) => i.paymentId === existing.id),
-        };
+        return { alreadyApproved: true, invoice: state.invoices.find((i) => i.paymentId === existing.id) };
       }
       const plan = state.plans.find((p) => p.id === existing.planId);
       const member = state.members.find((m) => m.id === existing.memberId);
@@ -555,6 +715,16 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         ),
         invoices: [invoice, ...state.invoices],
         members: nextMembers,
+        auditLogs: withAudit(state, "PAYMENT_APPROVED", `Approved UTR ${existing.utr} → ${invoice.invoiceNumber}`),
+        notifications: [
+          makeWaLog(
+            "payment_approved",
+            existing.memberName,
+            member?.phone ?? "",
+            `Payment verified (UTR ${existing.utr}). Invoice ${invoice.invoiceNumber} issued & pass active.`
+          ),
+          ...state.notifications,
+        ],
       });
       return { alreadyApproved: false, invoice };
     },
@@ -568,6 +738,38 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         payments: state.payments.map((p) =>
           p.id === paymentId ? { ...p, status: "rejected", rejectReason: reason.trim() } : p
         ),
+        auditLogs: withAudit(state, "PAYMENT_REJECTED", `Rejected proof ${paymentId}: ${reason.trim()}`),
+      });
+    },
+    [persist, state]
+  );
+
+  const savePlan = useCallback(
+    (plan: Omit<MembershipPlan, "id"> & { id?: string }) => {
+      if (plan.id) {
+        persist({
+          ...state,
+          plans: state.plans.map((p) => (p.id === plan.id ? { ...p, ...plan, id: p.id } : p)),
+          auditLogs: withAudit(state, "PLAN_UPDATED", `Updated tier ${plan.name} (${formatInr(plan.priceInr)})`),
+        });
+      } else {
+        const created: MembershipPlan = { ...plan, id: `plan-${Date.now()}` };
+        persist({
+          ...state,
+          plans: [...state.plans, created],
+          auditLogs: withAudit(state, "PLAN_CREATED", `Created tier ${plan.name} (${formatInr(plan.priceInr)})`),
+        });
+      }
+    },
+    [persist, state]
+  );
+
+  const deletePlan = useCallback(
+    (planId: string) => {
+      persist({
+        ...state,
+        plans: state.plans.filter((p) => p.id !== planId),
+        auditLogs: withAudit(state, "PLAN_DELETED", `Removed tier ${planId}`),
       });
     },
     [persist, state]
@@ -580,14 +782,88 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         members: state.members.map((m) =>
           m.id === activeMember.id ? { ...m, freezeRequested: true, freezeNote: note.trim() } : m
         ),
+        auditLogs: withAudit(state, "FREEZE_REQUESTED", `${activeMember.code}: ${note.trim()}`),
       });
     },
-    [activeMember.id, persist, state]
+    [activeMember.code, activeMember.id, persist, state]
+  );
+
+  const assignSlot = useCallback(
+    (memberId: string, slot: AccessSlot) => {
+      const m = state.members.find((x) => x.id === memberId);
+      persist({
+        ...state,
+        members: state.members.map((x) => (x.id === memberId ? { ...x, slot } : x)),
+        auditLogs: withAudit(state, "SLOT_ASSIGNED", `${m?.code ?? memberId} → ${slot}`),
+      });
+    },
+    [persist, state]
+  );
+
+  const deductPtCredit = useCallback(
+    (memberId: string) => {
+      const m = state.members.find((x) => x.id === memberId);
+      if (!m || m.ptCreditsRemaining <= 0) return;
+      persist({
+        ...state,
+        members: state.members.map((x) =>
+          x.id === memberId ? { ...x, ptCreditsRemaining: x.ptCreditsRemaining - 1 } : x
+        ),
+        auditLogs: withAudit(state, "PT_DEDUCTED", `${m.code}: 1 PT credit deducted (${m.ptCreditsRemaining - 1} left)`),
+      });
+    },
+    [persist, state]
+  );
+
+  const saveProgram = useCallback(
+    (program: MemberProgram) => {
+      const exists = state.programs.some((p) => p.memberId === program.memberId);
+      persist({
+        ...state,
+        programs: exists
+          ? state.programs.map((p) => (p.memberId === program.memberId ? program : p))
+          : [...state.programs, program],
+        auditLogs: withAudit(state, "PROGRAM_SYNCED", `Updated training, macros & split for ${program.memberId}`),
+      });
+    },
+    [persist, state]
+  );
+
+  const sendWhatsAppEvent = useCallback(
+    (eventType: WhatsAppLog["eventType"], name: string, phone: string, message: string) => {
+      persist({
+        ...state,
+        notifications: [makeWaLog(eventType, name, phone, message), ...state.notifications],
+      });
+    },
+    [persist, state]
   );
 
   const checkInMember = useCallback(
-    (lookup: string, method: "qr" | "manual", overrideReason?: string) => {
-      const q = lookup.trim().toLowerCase();
+    (lookup: string, method: GateEvent["method"], zone = "Free Weights & Platforms", overrideReason?: string) => {
+      const raw = lookup.trim();
+      let nonce: string | undefined;
+      if (raw.startsWith("KLD1.")) {
+        const parts = raw.split(".");
+        nonce = parts[2];
+        if (nonce && state.gateEvents.some((e) => e.nonce === nonce)) {
+          const replay: GateEvent = {
+            id: `ge-${Date.now()}`,
+            memberName: "Replay Blocked",
+            memberCode: parts[1] ?? "KLD",
+            zone,
+            nonce,
+            verdict: "replay_blocked",
+            note: "Duplicate QR nonce rejected — refresh pass keycard.",
+            method,
+            timestamp: new Date().toISOString(),
+          };
+          persist({ ...state, gateEvents: [replay, ...state.gateEvents] });
+          return replay;
+        }
+      }
+
+      const q = raw.toLowerCase();
       const member = state.members.find(
         (m) =>
           q.includes(m.code.toLowerCase()) ||
@@ -597,9 +873,7 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
       if (!member) return null;
 
       const isOverdue = member.status === "overdue" || new Date(member.validUntilIso).getTime() < Date.now();
-      const hourIst = Number(
-        new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date())
-      );
+      const hourIst = getIstHour();
       const isOffPeakMismatch = member.slot.startsWith("Off-Peak") && (hourIst < 11 || hourIst >= 16);
 
       let verdict: GateEvent["verdict"] = "allowed";
@@ -620,12 +894,21 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         id: `ge-${Date.now()}`,
         memberName: member.name,
         memberCode: member.code,
+        zone,
+        nonce,
         verdict,
         note,
         method,
         timestamp: new Date().toISOString(),
       };
-      persist({ ...state, gateEvents: [evt, ...state.gateEvents] });
+      persist({
+        ...state,
+        gateEvents: [evt, ...state.gateEvents],
+        auditLogs:
+          verdict === "override" || verdict === "denied"
+            ? withAudit(state, `CHECKIN_${verdict.toUpperCase()}`, `${member.code}: ${note}`)
+            : state.auditLogs,
+      });
       return evt;
     },
     [persist, state]
@@ -637,16 +920,24 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         state,
         floor,
         activeMember,
-        supabaseReady,
+        activeProgram,
+        setActiveMemberId,
         setFloorStatus,
         addLead,
         updateLeadStatus,
         toggleTrainingItem,
+        toggleDietItem,
         toggleWaitlist,
         submitPaymentProof,
         approvePayment,
         rejectPayment,
+        savePlan,
+        deletePlan,
         requestFreeze,
+        assignSlot,
+        deductPtCredit,
+        saveProgram,
+        sendWhatsAppEvent,
         checkInMember,
       }}
     >

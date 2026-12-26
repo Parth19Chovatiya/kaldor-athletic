@@ -2,7 +2,11 @@ export type FloorOverride = "auto" | "busy" | "full";
 export type ResolvedFloor = "quiet" | "busy" | "full";
 export type LeadStatus = "New" | "Trial Booked" | "Converted";
 export type PaymentStatus = "pending" | "approved" | "rejected";
-export type AccessSlot = "Off-Peak (11:00–16:00)" | "Morning (05:30–11:00)" | "Evening (16:00–21:30)" | "All Hours";
+export type AccessSlot =
+  | "Off-Peak (11:00–16:00)"
+  | "Morning (05:30–11:00)"
+  | "Evening (16:00–21:30)"
+  | "All Hours";
 
 export interface ClubSpace {
   id: string;
@@ -38,6 +42,7 @@ export interface MemberProfile {
   status: "active" | "overdue" | "frozen";
   validUntilIso: string;
   ptCreditsRemaining: number;
+  complianceStreak: number;
   freezeRequested?: boolean;
   freezeNote?: string;
 }
@@ -48,6 +53,29 @@ export interface TrainingSetItem {
   prescription: string;
   restSec: number;
   done: boolean;
+}
+
+export interface DietItem {
+  id: string;
+  meal: string;
+  detail: string;
+  proteinG: number;
+  done: boolean;
+}
+
+export interface MemberMacros {
+  protein: number;
+  carbs: number;
+  fats: number;
+}
+
+export interface MemberProgram {
+  memberId: string;
+  title: string;
+  exercises: TrainingSetItem[];
+  diet: DietItem[];
+  macros: MemberMacros;
+  weeklySplit: Record<string, string>;
 }
 
 export interface PaymentProof {
@@ -100,9 +128,28 @@ export interface GateEvent {
   id: string;
   memberName: string;
   memberCode: string;
-  verdict: "allowed" | "flag" | "denied" | "override";
+  zone: string;
+  nonce?: string;
+  verdict: "allowed" | "flag" | "denied" | "override" | "replay_blocked";
   note: string;
-  method: "qr" | "manual";
+  method: "qr" | "manual" | "kiosk_pin" | "offline_replay";
+  timestamp: string;
+}
+
+export interface AuditEntry {
+  id: string;
+  action: string;
+  detail: string;
+  timestamp: string;
+}
+
+export interface WhatsAppLog {
+  id: string;
+  eventType: "renewal_7d" | "renewal_2d" | "payment_approved" | "floor_cleared" | "trial_lead";
+  recipientName: string;
+  recipientPhone: string;
+  message: string;
+  mode: "stub" | "webhook";
   timestamp: string;
 }
 
@@ -119,10 +166,12 @@ export interface KaldorState {
   plans: MembershipPlan[];
   members: MemberProfile[];
   activeMemberId: string;
-  training: TrainingSetItem[];
+  programs: MemberProgram[];
   payments: PaymentProof[];
   invoices: GstInvoice[];
   leads: TrialLead[];
   gateEvents: GateEvent[];
+  auditLogs: AuditEntry[];
+  notifications: WhatsAppLog[];
   waitlistSubscribed: boolean;
 }
