@@ -7,6 +7,8 @@ import { CountUpStat, Reveal } from "@/components/Reveal";
 import { TrialDrawer } from "@/components/TrialDrawer";
 import { MemberPassDrawer } from "@/components/MemberPassDrawer";
 import { OpsDrawer } from "@/components/OpsDrawer";
+import { CoachDrawer } from "@/components/CoachDrawer";
+import { PlansDrawer } from "@/components/PlansDrawer";
 import { InvoicePrintView } from "@/components/InvoicePrintView";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { MobileAppDock } from "@/components/MobileAppDock";
@@ -53,26 +55,49 @@ export function KaldorSite() {
   const [trialPlan, setTrialPlan] = useState<string | undefined>(undefined);
   const [passOpen, setPassOpen] = useState(false);
   const [opsOpen, setOpsOpen] = useState(false);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
+  const [plansInitialTab, setPlansInitialTab] = useState<"billing" | "plans" | "import">("billing");
   const [activeInvoice, setActiveInvoice] = useState<GstInvoice | null>(null);
+
+  const closeAllDrawers = () => {
+    setTrialOpen(false);
+    setPassOpen(false);
+    setOpsOpen(false);
+    setCoachOpen(false);
+    setPlansOpen(false);
+  };
 
   const openTrial = (planName?: string) => {
     setTrialPlan(planName);
-    setPassOpen(false);
-    setOpsOpen(false);
+    closeAllDrawers();
     setTrialOpen(true);
+  };
+
+  const openCoach = () => {
+    closeAllDrawers();
+    setCoachOpen(true);
+  };
+
+  const openPlans = (tab: "billing" | "plans" | "import" = "billing") => {
+    setPlansInitialTab(tab);
+    closeAllDrawers();
+    setPlansOpen(true);
   };
 
   useEffect(() => {
     const syncHash = () => {
       const h = window.location.hash;
       if (h === "#pass") {
-        setOpsOpen(false);
-        setTrialOpen(false);
+        closeAllDrawers();
         setPassOpen(true);
       } else if (h === "#ops") {
-        setPassOpen(false);
-        setTrialOpen(false);
+        closeAllDrawers();
         setOpsOpen(true);
+      } else if (h === "#coach") {
+        openCoach();
+      } else if (h === "#plans") {
+        openPlans("plans");
       }
     };
     syncHash();
@@ -362,6 +387,40 @@ export function KaldorSite() {
         </div>
       </section>
 
+      {/* ====================== 14-DAY PILOT OFFER ====================== */}
+      <section className="no-print border-t border-[var(--line)] bg-[var(--ink)] px-4 py-16 text-[var(--surface)] sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[var(--brass)]">
+              14-Day Migration Pilot
+            </p>
+            <h2 className="font-display mt-2 text-4xl font-medium leading-tight sm:text-5xl">
+              Book your custom launch with a free <span className="italic text-[var(--accent)]">CSV import</span> check.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--surface)]/72">
+              Zero downtime switchover: validate your existing member CSV locally in the browser, keep your pricing tiers live, and pilot the QR desk for 14 days under your club&apos;s name.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => openPlans("import")}
+              data-testid="open-csv-pilot-btn"
+              className="cursor-pointer rounded-full bg-[var(--surface)] px-6 py-3.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--surface)]"
+            >
+              Run CSV Import Check
+            </button>
+            <button
+              type="button"
+              onClick={() => openTrial("14-Day Launch Pilot")}
+              className="cursor-pointer rounded-full border border-[var(--surface)]/25 px-6 py-3.5 text-xs font-semibold text-[var(--surface)] transition-colors hover:bg-[var(--surface)]/10"
+            >
+              Book Custom Launch
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* =========================== FOOTER =========================== */}
       <footer className="no-print border-t border-[var(--line)] bg-[var(--surface-alt)]/55 px-4 pb-28 pt-14 sm:px-6 md:py-16 lg:px-8">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 md:grid-cols-12">
@@ -398,7 +457,13 @@ export function KaldorSite() {
               Member Pass
             </button>
             <button type="button" onClick={() => setOpsOpen(true)} className="cursor-pointer text-left hover:text-[var(--ink)]">
-              Staff &amp; Ops
+              Daily Desk (QR)
+            </button>
+            <button type="button" onClick={openCoach} className="cursor-pointer text-left hover:text-[var(--ink)]">
+              Coach Studio
+            </button>
+            <button type="button" onClick={() => openPlans("billing")} className="cursor-pointer text-left hover:text-[var(--ink)]">
+              Billing &amp; Plans
             </button>
             <button type="button" onClick={() => openTrial()} className="cursor-pointer text-left hover:text-[var(--accent)]">
               Book Trial
@@ -447,6 +512,14 @@ export function KaldorSite() {
       <OpsDrawer
         open={opsOpen}
         onClose={() => setOpsOpen(false)}
+        onOpenCoach={openCoach}
+        onOpenPlans={() => openPlans("billing")}
+      />
+      <CoachDrawer open={coachOpen} onClose={() => setCoachOpen(false)} />
+      <PlansDrawer
+        open={plansOpen}
+        onClose={() => setPlansOpen(false)}
+        initialTab={plansInitialTab}
         onOpenInvoice={(inv) => setActiveInvoice(inv)}
       />
       <InvoicePrintView invoice={activeInvoice} onClose={() => setActiveInvoice(null)} />

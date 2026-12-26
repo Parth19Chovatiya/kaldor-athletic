@@ -26,7 +26,7 @@ import type {
   WhatsAppLog,
 } from "@/types/kaldor";
 
-const STORAGE_KEY = "kaldor-athletic-state-v2";
+const STORAGE_KEY = "kaldor-athletic-state-v3";
 
 export function formatInr(amount: number, decimals = 0): string {
   return new Intl.NumberFormat("en-IN", {
@@ -85,7 +85,7 @@ function makeSeedState(): KaldorState {
   return {
     clubName: "KALDOR ATHLETIC",
     clubAddress: "14, Sector 11 Promenade, Gandhinagar, Gujarat 382011",
-    clubGstin: "24AABCK8841E1Z2",
+    clubGstin: "24XXXXK8841E1Z2 (Demo)",
     capacity: 64,
     floorOverride: "auto",
     floorExpiresAt: null,
@@ -192,8 +192,8 @@ function makeSeedState(): KaldorState {
       {
         id: "mem-1",
         code: "KLD-104",
-        name: "Anaya Patel",
-        phone: "+91 98250 44120",
+        name: "Anaya P.",
+        phone: "+91 ••••• 44120",
         planName: "All-Access",
         slot: "All Hours",
         status: "active",
@@ -204,8 +204,8 @@ function makeSeedState(): KaldorState {
       {
         id: "mem-2",
         code: "KLD-112",
-        name: "Devansh Shah",
-        phone: "+91 98981 77234",
+        name: "Devansh S.",
+        phone: "+91 ••••• 77234",
         planName: "Off-Peak",
         slot: "Off-Peak (11:00–16:00)",
         status: "active",
@@ -216,8 +216,8 @@ function makeSeedState(): KaldorState {
       {
         id: "mem-3",
         code: "KLD-119",
-        name: "Rhea Mehta",
-        phone: "+91 97240 61882",
+        name: "Rhea M.",
+        phone: "+91 ••••• 61882",
         planName: "All-Access",
         slot: "Morning (05:30–11:00)",
         status: "overdue",
@@ -277,13 +277,13 @@ function makeSeedState(): KaldorState {
       {
         id: "pay-1",
         memberId: "mem-3",
-        memberName: "Rhea Mehta",
+        memberName: "Rhea M.",
         memberCode: "KLD-119",
         planId: "plan-allaccess",
         planName: "All-Access",
         amountInr: 16500,
-        utr: "436108294712",
-        upiHandle: "rhea.mehta@okaxis",
+        utr: "DEMO••••4712",
+        upiHandle: "rhea.m@••••",
         screenshotDataUrl: null,
         status: "pending",
         createdAt: hoursAgoIso(1),
@@ -291,13 +291,13 @@ function makeSeedState(): KaldorState {
       {
         id: "pay-2",
         memberId: "mem-1",
-        memberName: "Anaya Patel",
+        memberName: "Anaya P.",
         memberCode: "KLD-104",
         planId: "plan-allaccess",
         planName: "All-Access",
         amountInr: 16500,
-        utr: "435902117843",
-        upiHandle: "anaya.p@okhdfcbank",
+        utr: "DEMO••••7843",
+        upiHandle: "anaya.p@••••",
         screenshotDataUrl: null,
         status: "approved",
         createdAt: addDaysIso(-12),
@@ -310,13 +310,13 @@ function makeSeedState(): KaldorState {
         invoiceNumber: "KLD-202612-0041",
         paymentId: "pay-2",
         clubName: "KALDOR ATHLETIC",
-        clubGstin: "24AABCK8841E1Z2",
+        clubGstin: "24XXXXK8841E1Z2 (Demo)",
         clubAddress: "14, Sector 11 Promenade, Gandhinagar, Gujarat 382011",
-        memberName: "Anaya Patel",
+        memberName: "Anaya P.",
         memberCode: "KLD-104",
-        memberPhone: "+91 98250 44120",
+        memberPhone: "+91 ••••• 44120",
         planName: "All-Access",
-        utr: "435902117843",
+        utr: "DEMO••••7843",
         taxableValue: paidGst.taxableValue,
         cgst: paidGst.cgst,
         sgst: paidGst.sgst,
@@ -327,8 +327,8 @@ function makeSeedState(): KaldorState {
     leads: [
       {
         id: "lead-1",
-        name: "Kabir Deshmukh",
-        phone: "+91 98245 33910",
+        name: "Kabir D.",
+        phone: "+91 ••••• 33910",
         preferredSlot: "Morning (05:30–11:00)",
         planInterest: "All-Access",
         status: "New",
@@ -336,8 +336,8 @@ function makeSeedState(): KaldorState {
       },
       {
         id: "lead-2",
-        name: "Mira Joshi",
-        phone: "+91 99090 12456",
+        name: "Mira J.",
+        phone: "+91 ••••• 12456",
         preferredSlot: "Off-Peak (11:00–16:00)",
         planInterest: "Off-Peak",
         status: "Trial Booked",
@@ -345,22 +345,22 @@ function makeSeedState(): KaldorState {
       },
     ],
     gateEvents: [
-      { id: "ge-1", memberName: "Anaya Patel", memberCode: "KLD-104", zone: "Free Weights & Platforms", verdict: "allowed", note: "Active All-Access pass verified", method: "qr", timestamp: hoursAgoIso(0.4) },
-      { id: "ge-2", memberName: "Devansh Shah", memberCode: "KLD-112", zone: "Conditioning Deck", verdict: "allowed", note: "Quiet window check-in", method: "qr", timestamp: hoursAgoIso(1.5) },
-      { id: "ge-3", memberName: "Anaya Patel", memberCode: "KLD-104", zone: "Mobility & Recovery", verdict: "allowed", note: "Morning session", method: "qr", timestamp: hoursAgoIso(5) },
-      { id: "ge-4", memberName: "Devansh Shah", memberCode: "KLD-112", zone: "Free Weights & Platforms", verdict: "allowed", note: "Manual lookup", method: "manual", timestamp: hoursAgoIso(6) },
-      { id: "ge-5", memberName: "Rhea Mehta", memberCode: "KLD-119", zone: "Private Coaching", verdict: "override", note: "Owner override: grace while UPI settles", method: "manual", timestamp: hoursAgoIso(8) },
+      { id: "ge-1", memberName: "Anaya P.", memberCode: "KLD-104", zone: "Free Weights & Platforms", verdict: "allowed", note: "Active All-Access pass verified", method: "qr", timestamp: hoursAgoIso(0.4) },
+      { id: "ge-2", memberName: "Devansh S.", memberCode: "KLD-112", zone: "Conditioning Deck", verdict: "allowed", note: "Quiet window check-in", method: "qr", timestamp: hoursAgoIso(1.5) },
+      { id: "ge-3", memberName: "Anaya P.", memberCode: "KLD-104", zone: "Mobility & Recovery", verdict: "allowed", note: "Morning session", method: "qr", timestamp: hoursAgoIso(5) },
+      { id: "ge-4", memberName: "Devansh S.", memberCode: "KLD-112", zone: "Free Weights & Platforms", verdict: "allowed", note: "Manual lookup", method: "manual", timestamp: hoursAgoIso(6) },
+      { id: "ge-5", memberName: "Rhea M.", memberCode: "KLD-119", zone: "Private Coaching", verdict: "override", note: "Owner override: grace while UPI settles", method: "manual", timestamp: hoursAgoIso(8) },
     ],
     auditLogs: [
-      { id: "aud-1", action: "CHECKIN_OVERRIDE", detail: "Rhea Mehta (KLD-119) admitted during UPI grace window", timestamp: hoursAgoIso(8) },
-      { id: "aud-2", action: "PAYMENT_APPROVED", detail: "Issued GST invoice KLD-202612-0041 for Anaya Patel (₹16,500)", timestamp: addDaysIso(-12) },
+      { id: "aud-1", action: "CHECKIN_OVERRIDE", detail: "Rhea M. (KLD-119) admitted during UPI grace window", timestamp: hoursAgoIso(8) },
+      { id: "aud-2", action: "PAYMENT_APPROVED", detail: "Issued GST invoice KLD-202612-0041 for Anaya P. (₹16,500)", timestamp: addDaysIso(-12) },
     ],
     notifications: [
       {
         id: "wa-1",
         eventType: "renewal_7d",
-        recipientName: "Devansh Shah",
-        recipientPhone: "+91 98981 77234",
+        recipientName: "Devansh S.",
+        recipientPhone: "+91 ••••• 77234",
         message: "Warm reminder: your Off-Peak pass at Kaldor Athletic has 21 days remaining.",
         mode: "stub",
         timestamp: hoursAgoIso(4),

@@ -59,7 +59,7 @@ export function Header({ onOpenTrial, onOpenPass, onOpenOps }: HeaderProps) {
             data-testid="open-ops-btn"
             className="hidden cursor-pointer px-2 py-1.5 text-xs font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] md:inline-flex"
           >
-            Ops
+            Desk
           </button>
 
           <button

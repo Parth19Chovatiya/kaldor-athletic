@@ -67,7 +67,7 @@ export function InvoicePrintView({
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-6">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
-              Tax Invoice · Original for Recipient
+              Tax Invoice · Original for Recipient · Redacted Demo
             </p>
             <h3 className="font-display mt-1 text-3xl font-medium tracking-tight">{invoice.clubName}</h3>
             <p className="mt-1 max-w-xs text-xs text-[var(--ink-muted)]">{invoice.clubAddress}</p>
