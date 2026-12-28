@@ -1,8 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import {
+  ArrowDown,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Dumbbell,
+  FileSpreadsheet,
+  QrCode,
+  ReceiptIndianRupee,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { FloorStatusPill } from "@/components/FloorStatusPill";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { formatInr, useKaldor } from "@/lib/kaldor-store";
 
 const PLAN_PHOTOS = [
@@ -10,6 +24,20 @@ const PLAN_PHOTOS = [
   "/images/space-recovery.jpg",
   "/images/space-coaching.jpg",
 ];
+
+const STOPS = [
+  { id: "hall", num: "01", label: "Hall", t: 0.0 },
+  { id: "weights", num: "02", label: "Weights", t: 2.9 },
+  { id: "ethos", num: "03", label: "Ethos", t: 4.95 },
+  { id: "plans", num: "04", label: "Plans", t: 6.95 },
+  { id: "pilot", num: "05", label: "Pilot", t: 9.45 },
+] as const;
+
+const ROOM_PREVIEWS = [
+  { id: "conditioning", label: "Conditioning", image: "/images/space-conditioning.jpg", spaceIdx: 1 },
+  { id: "recovery", label: "Recovery", image: "/images/space-recovery.jpg", spaceIdx: 2 },
+  { id: "coaching", label: "Private Bays", image: "/images/space-coaching.jpg", spaceIdx: 3 },
+] as const;
 
 function clamp(v: number, a = 0, b = 1) {
   return Math.max(a, Math.min(b, v));
@@ -30,13 +58,12 @@ function easeIO(x: number) {
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
-function applyShow(el: HTMLElement | null, op: number, transform: string, blurPx = 0) {
+function applyLayer(el: HTMLElement | null, op: number, transform: string) {
   if (!el) return;
   const o = clamp(op);
-  el.style.opacity = o.toFixed(4);
+  el.style.opacity = o.toFixed(3);
   el.style.visibility = o < 0.01 ? "hidden" : "visible";
   el.style.transform = transform;
-  el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : "none";
 }
 
 export interface KaldorWalkthroughProps {
@@ -56,11 +83,9 @@ export function KaldorWalkthrough({
 }: KaldorWalkthroughProps) {
   const { state, floor } = useKaldor();
 
-  // 5 layered sunlit camera plates
   const bgHeroRef = useRef<HTMLDivElement>(null);
   const bgWeightsRef = useRef<HTMLDivElement>(null);
-  const bgCondRef = useRef<HTMLDivElement>(null);
-  const bgRecRef = useRef<HTMLDivElement>(null);
+  const bgEthosRef = useRef<HTMLDivElement>(null);
   const bgStudioRef = useRef<HTMLDivElement>(null);
   const bgFinaleRef = useRef<HTMLDivElement>(null);
 
@@ -86,20 +111,51 @@ export function KaldorWalkthrough({
 
   const [zoneOpen, setZoneOpen] = useState(false);
   const [eliteLift, setEliteLift] = useState(false);
-  const [searchHint, setSearchHint] = useState(false);
-  const [activeStopLabel, setActiveStopLabel] = useState("Sunlit Hall");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [ethosRoom, setEthosRoom] = useState<0 | 1 | 2>(0);
 
   const jumpToT = (targetT: number) => {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     window.scrollTo({ top: (targetT / 9.8) * maxScroll, behavior: "smooth" });
   };
 
-  const cycleNextStop = () => {
-    const stops = [0, 3.3, 5.2, 7.0, 9.2];
-    const cur = reelTimeRef.current;
-    const next = stops.find((st) => st > cur + 0.35) ?? 0;
-    jumpToT(next);
+  const jumpToStopIdx = (idx: number) => {
+    const safe = clamp(idx, 0, STOPS.length - 1);
+    jumpToT(STOPS[safe].t);
   };
+
+  const cycleNextStop = () => {
+    const cur = reelTimeRef.current;
+    const next = STOPS.find((st) => st.t > cur + 0.45);
+    jumpToT(next ? next.t : 0);
+  };
+
+  // Keyboard navigation between rooms (only when no dialog/input is focused)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]')) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowDown" || e.key === "PageDown") {
+        e.preventDefault();
+        jumpToStopIdx(activeIdx + 1);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        jumpToStopIdx(activeIdx - 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        jumpToStopIdx(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        jumpToStopIdx(STOPS.length - 1);
+      } else if (e.key === "Escape" && menuOpen) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeIdx, menuOpen]);
 
   useEffect(() => {
     const reducedMotion =
@@ -108,6 +164,7 @@ export function KaldorWalkthrough({
 
     let target = 0;
     let p = 0;
+    let prevP = 0;
     let slideMix = 0;
     let mx = 0;
     let my = 0;
@@ -115,7 +172,7 @@ export function KaldorWalkthrough({
     let smy = 0;
     let rafId = 0;
     let lastTs = performance.now();
-    let lastLabel = "Sunlit Hall";
+    let lastStop = 0;
 
     const onScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -135,88 +192,56 @@ export function KaldorWalkthrough({
       const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
 
+      // Subtle living breathing motion when idle
+      const breath = reducedMotion ? 0 : Math.sin(ts * 0.00055) * 0.012;
+      const driftX = reducedMotion ? 0 : Math.sin(ts * 0.00032) * 8;
+      const driftY = reducedMotion ? 0 : Math.cos(ts * 0.00027) * 5;
+
       if (reducedMotion) {
         p = target;
         smx = 0;
         smy = 0;
       } else {
-        p += (target - p) * (1 - Math.exp(-dt * 7));
-        smx += (mx - smx) * (1 - Math.exp(-dt * 4));
-        smy += (my - smy) * (1 - Math.exp(-dt * 4));
+        // Silky, responsive gimbal smoothing
+        p += (target - p) * (1 - Math.exp(-dt * 9.5));
+        smx += (mx - smx) * (1 - Math.exp(-dt * 5.2));
+        smy += (my - smy) * (1 - Math.exp(-dt * 5.2));
       }
 
+      const vel = clamp((p - prevP) / dt, -2.5, 2.5);
+      prevP = p;
       const T = p * 9.8;
       reelTimeRef.current = T;
 
-      const label =
-        T < 2.1
-          ? "Sunlit Hall"
-          : T < 4.2
-            ? "Free Weights"
-            : T < 6.0
-              ? "Spaces & Ethos"
-              : T < 7.7
-                ? "Membership"
-                : "Overview";
-      if (label !== lastLabel) {
-        lastLabel = label;
-        setActiveStopLabel(label);
+      const idx = T < 1.85 ? 0 : T < 4.05 ? 1 : T < 5.95 ? 2 : T < 7.65 ? 3 : 4;
+      if (idx !== lastStop) {
+        lastStop = idx;
+        setActiveIdx(idx);
       }
 
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${clamp(p).toFixed(4)})`;
       }
 
-      // Layered 3D depth-zoom camera plates (all our custom generated Kaldor images!)
-      const px = -smx * 18;
-      const py = -smy * 12;
+      // GPU-composited pointer parallax + velocity lean + living breath
+      const px = -smx * 20 + driftX;
+      const py = -smy * 12 + driftY;
 
       const setPlate = (el: HTMLElement | null, op: number, sc: number, tx = 0, ty = 0) => {
         if (!el) return;
         const o = clamp(op);
-        el.style.opacity = o.toFixed(4);
+        el.style.opacity = o.toFixed(3);
         el.style.visibility = o < 0.008 ? "hidden" : "visible";
-        el.style.transform = `translate3d(${(tx + px).toFixed(1)}px, ${(ty + py).toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+        el.style.transform = `translate3d(${(tx + px).toFixed(1)}px, ${(ty + py).toFixed(1)}px, 0) scale(${(sc + breath).toFixed(4)})`;
       };
 
-      // 1. Hero travertine hall (0 -> 2.7)
-      setPlate(bgHeroRef.current, 1 - lin(T, 1.9, 2.75), mix(1.02, 1.28, lin(T, 0, 2.7)), 0, mix(0, -18, lin(T, 0, 2.7)));
-      // 2. Oak lifting platforms (1.9 -> 4.7)
-      setPlate(
-        bgWeightsRef.current,
-        lin(T, 1.9, 2.6) * (1 - lin(T, 4.1, 4.75)),
-        mix(1.04, 1.2, lin(T, 1.9, 4.7)),
-        mix(24, -14, lin(T, 1.9, 4.7)),
-        0
-      );
-      // 3. Conditioning deck (4.05 -> 5.55)
-      setPlate(
-        bgCondRef.current,
-        lin(T, 4.05, 4.6) * (1 - lin(T, 5.05, 5.55)),
-        mix(1.04, 1.15, lin(T, 4.05, 5.55)),
-        mix(-18, 12, lin(T, 4.05, 5.55)),
-        0
-      );
-      // 4. Cedar mobility & recovery (5.0 -> 6.35)
-      setPlate(
-        bgRecRef.current,
-        lin(T, 5.0, 5.5) * (1 - lin(T, 5.9, 6.4)),
-        mix(1.03, 1.14, lin(T, 5.0, 6.4)),
-        mix(14, -10, lin(T, 5.0, 6.4)),
-        0
-      );
-      // 5. Limestone philosophy studio behind Membership fan (5.85 -> 8.05)
-      setPlate(
-        bgStudioRef.current,
-        lin(T, 5.85, 6.4) * (1 - lin(T, 7.5, 8.1)),
-        mix(1.05, 1.13, lin(T, 5.85, 8.1)),
-        0,
-        mix(10, -8, lin(T, 5.85, 8.1))
-      );
-      // 6. Finale pull-back over sunlit hero hall (7.45 -> 9.8)
-      setPlate(bgFinaleRef.current, lin(T, 7.45, 8.15), mix(1.22, 1.02, easeOut(lin(T, 7.45, 9.2))), 0, 0);
+      setPlate(bgHeroRef.current, 1 - lin(T, 1.7, 2.5), mix(1.03, 1.24, lin(T, 0, 2.5)), 0, mix(0, -16, lin(T, 0, 2.5)));
+      setPlate(bgWeightsRef.current, lin(T, 1.7, 2.4) * (1 - lin(T, 3.85, 4.45)), mix(1.04, 1.18, lin(T, 1.7, 4.45)), mix(22, -14, lin(T, 1.7, 4.45)), 0);
+      setPlate(bgEthosRef.current, lin(T, 3.85, 4.4) * (1 - lin(T, 5.75, 6.25)), mix(1.04, 1.14, lin(T, 3.85, 6.25)), mix(-16, 12, lin(T, 3.85, 6.25)), 0);
+      setPlate(bgStudioRef.current, lin(T, 5.75, 6.25) * (1 - lin(T, 7.45, 7.95)), mix(1.04, 1.12, lin(T, 5.75, 7.95)), 0, mix(10, -8, lin(T, 5.75, 7.95)));
+      setPlate(bgFinaleRef.current, lin(T, 7.4, 8.0), mix(1.2, 1.03, easeOut(lin(T, 7.4, 9.0))), 0, 0);
 
-      // Scene 1600x900 cover-fit mapping (matches exact responsive brief maths)
+      // Cover-fit scene coordinates
       const iw = window.innerWidth;
       const ih = window.innerHeight;
       const S = Math.max(iw / 1600, ih / 900);
@@ -227,123 +252,112 @@ export function KaldorWalkthrough({
       const fx = (x: number, w: number, pad = 24) => Math.min(Math.max(x, VX0 + pad), VX0 + VW - w - pad);
 
       if (sceneRef.current) {
-        sceneRef.current.style.transform = `translate(${-800 * S}px, ${-450 * S}px) scale(${S})`;
+        sceneRef.current.style.transform = `translate3d(${-800 * S}px, ${-450 * S}px, 0) scale(${S})`;
       }
 
-      // Hanging perspective signs
-      const turn = easeIO(lin(T, 2.0, 3.3));
-      const placeSign = (
-        el: HTMLElement | null,
-        q: number,
-        offX: number,
-        offY: number,
-        basePx: number,
-        fadeIn: number
-      ) => {
+      // Hanging perspective signs (pure transform/opacity for 60fps!)
+      const turn = easeIO(lin(T, 1.85, 3.1));
+      const placeSign = (el: HTMLElement | null, q: number, offX: number, offY: number, basePx: number, fadeIn: number) => {
         if (!el) return;
         const sc = 1 / Math.max(0.08, 1 - q);
         const sx = 800 + turn * 720 + offX * sc;
         const sy = 445 + offY * sc;
-        const blur = Math.max(0, sc - 2.4) * 1.4;
-        const op = clamp(fadeIn) * (1 - lin(sc, 4.8, 8.2));
+        const op = clamp(fadeIn) * (1 - lin(sc, 4.4, 7.4));
         el.style.fontSize = `${basePx}px`;
-        applyShow(el, op, `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${sc})`, blur / sc);
+        applyLayer(el, op, `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%) scale(${sc.toFixed(3)})`);
       };
 
-      placeSign(signARef.current, easeIn(lin(T, 0, 1.55)) * 0.92, 0, -56, 40, 1);
-      placeSign(signBRef.current, mix(-1.2, 0.9, easeIn(lin(T, 1.65, 3.15))), 0, -52, 34, lin(T, 1.65, 2.0));
+      placeSign(signARef.current, easeIn(lin(T, 0, 1.45)) * 0.9, 0, -56, 38, 1);
+      placeSign(signBRef.current, mix(-1.2, 0.88, easeIn(lin(T, 1.5, 2.95))), 0, -50, 34, lin(T, 1.5, 1.85));
 
-      // Hero skewed italic headline fades smoothly as you glide inside
-      const heroOut = easeIn(lin(T, 0.5, 1.6));
+      // Hero headline
+      const heroOut = easeIn(lin(T, 0.45, 1.4));
       if (heroRef.current) {
         heroRef.current.style.opacity = String(1 - heroOut);
         heroRef.current.style.visibility = heroOut > 0.98 ? "hidden" : "visible";
+        heroRef.current.style.transform = `translate3d(${(smx * 6).toFixed(1)}px, ${(-heroOut * 30).toFixed(1)}px, 0)`;
       }
 
-      // Stop 2: Wall slogan + Strength Zone frosted travertine card
-      const wIn = easeOut(lin(T, 2.35, 3.05));
-      const wOut = easeIn(lin(T, 4.05, 4.5));
+      // Stop 2: Wall slogan + Strength Zone frosted card (dynamic pointer tilt!)
+      const wIn = easeOut(lin(T, 2.15, 2.75));
+      const wOut = easeIn(lin(T, 3.85, 4.25));
       const wallW = wallRef.current?.offsetWidth || 320;
-      applyShow(
+      applyLayer(
         wallRef.current,
         wIn * (1 - wOut) * 0.95,
-        `translate(${fx(narrow ? 820 : 1020, wallW) - wOut * 280 + (1 - wIn) * 180}px, ${narrow ? 190 : 175}px) perspective(900px) rotateY(-8deg)`,
-        (1 - wIn) * 6 + wOut * 8
+        `translate3d(${(fx(narrow ? 820 : 1020, wallW) - wOut * 220 + (1 - wIn) * 140).toFixed(1)}px, ${narrow ? 190 : 175}px, 0) perspective(900px) rotateY(${(-8 - smx * 3).toFixed(2)}deg)`
       );
 
-      const zIn = easeOut(lin(T, 2.45, 3.0));
-      const zOut = lin(T, 4.05, 4.45);
+      const zIn = easeOut(lin(T, 2.25, 2.75));
+      const zOut = lin(T, 3.85, 4.2);
       const zOp = zIn * (1 - zOut);
       if (zoneRef.current) zoneRef.current.style.pointerEvents = zOp > 0.5 ? "auto" : "none";
-      applyShow(
+      applyLayer(
         zoneRef.current,
         zOp,
-        `translate(${fx(155, 350) - zOut * 140}px, ${narrow ? 395 : 320}px) perspective(1000px) rotateY(${narrow ? 6 : 12}deg) scale(${0.94 + 0.06 * zIn})`,
-        (1 - zIn) * 10 + zOut * 10
+        `translate3d(${(fx(155, 350) - zOut * 120).toFixed(1)}px, ${narrow ? 390 : 318}px, 0) perspective(1000px) rotateY(${(narrow ? 4 : 10) + smx * 3.5}deg) rotateX(${(-smy * 2.5).toFixed(2)}deg) scale(${(0.95 + 0.05 * zIn).toFixed(3)})`
       );
 
-      // Stop 3: Philosophy & Live Metrics card (over Conditioning + Recovery!)
-      const phIn = easeOut(lin(T, 4.35, 4.85));
-      const phOut = easeIn(lin(T, 5.8, 6.2));
+      // Stop 3: Interactive Ethos & Room Switcher Card
+      const phIn = easeOut(lin(T, 4.15, 4.65));
+      const phOut = easeIn(lin(T, 5.65, 6.05));
       const phOp = phIn * (1 - phOut);
       if (philRef.current) {
         philRef.current.style.pointerEvents = phOp > 0.5 ? "auto" : "none";
-        applyShow(
+        applyLayer(
           philRef.current,
           phOp,
-          `translate(-50%, -50%) translateY(${(1 - phIn) * 28 - phOut * 24}px) scale(${0.96 + 0.04 * phIn})`,
-          (1 - phIn) * 8 + phOut * 8
+          `translate(-50%, -50%) translate3d(0, ${((1 - phIn) * 26 - phOut * 22).toFixed(1)}px, 0) perspective(1200px) rotateY(${(smx * 2.2).toFixed(2)}deg) rotateX(${(-smy * 1.8).toFixed(2)}deg) scale(${(0.96 + 0.04 * phIn).toFixed(3)})`
         );
       }
 
-      // Stop 4: Receding 3D Membership Plans Fan (all our custom photos!)
-      const pOut = easeIn(lin(T, 7.45, 7.95));
-      const pw = tight ? 440 : 720;
+      // Stop 4: Receding 3D Membership Plans Fan
+      const pOut = easeIn(lin(T, 7.45, 7.9));
+      const pw = tight ? 440 : 760;
       const pfit = Math.min(1, (VW - 90) / pw);
       if (plansRef.current) {
         plansRef.current.style.transformOrigin = "0 100%";
-        plansRef.current.style.transform = `translate(${fx(narrow ? 190 : 380, pw * pfit, 20) - pOut * 36}px, ${270 + pOut * 55 + (1 - pfit) * 110}px) scale(${pfit * (1 - pOut * 0.42)})`;
-        plansRef.current.style.pointerEvents = T > 6.25 && T < 7.5 ? "auto" : "none";
-        plansRef.current.style.visibility = T > 5.9 && T < 8.05 ? "visible" : "hidden";
+        plansRef.current.style.transform = `translate3d(${(fx(narrow ? 190 : 370, pw * pfit, 20) - pOut * 30).toFixed(1)}px, ${(275 + pOut * 50 + (1 - pfit) * 110).toFixed(1)}px, 0) scale(${(pfit * (1 - pOut * 0.4)).toFixed(4)})`;
+        plansRef.current.style.pointerEvents = T > 6.1 && T < 7.5 ? "auto" : "none";
+        plansRef.current.style.visibility = T > 5.8 && T < 8.0 ? "visible" : "hidden";
       }
-      if (T <= 6.25 || T >= 7.5) setEliteLift(false);
+      if (T <= 6.1 || T >= 7.5) setEliteLift(false);
 
-      const t0s = [6.05, 6.25, 6.45];
-      const scales = [0.84, 0.92, 1];
+      const t0s = [5.95, 6.12, 6.3];
+      const scales = [0.88, 0.94, 1];
       t0s.forEach((t0, i) => {
         const k = easeOut(lin(T, t0, t0 + 0.35));
-        const cardOp = k * (1 - lin(T, 7.55, 7.95));
+        const cardOp = k * (1 - lin(T, 7.55, 7.9));
         const cardEl = cardRefs.current[i];
         if (cardEl) {
-          cardEl.style.marginRight = tight ? "-128px" : "18px";
+          cardEl.style.marginRight = tight ? "-128px" : "20px";
           cardEl.style.zIndex = i === 2 ? "3" : i === 1 ? "2" : "1";
           cardEl.style.background = tight
             ? "linear-gradient(160deg, rgba(255, 252, 248, 0.96), rgba(237, 231, 220, 0.96))"
             : "";
-          applyShow(
+          applyLayer(
             cardEl,
             cardOp,
-            `perspective(1200px) rotateY(${tight ? -8 : -10}deg) translateY(${(1 - k) * 32}px) scale(${scales[i]})`,
-            (1 - k) * 10
+            `perspective(1200px) rotateY(${((tight ? -6 : -8) + smx * 2.6 + vel * 1.2).toFixed(2)}deg) rotateX(${(-smy * 2).toFixed(2)}deg) translate3d(0, ${((1 - k) * 26).toFixed(1)}px, 0) scale(${scales[i]})`
           );
         }
       });
 
-      // Stop 5: Sunlit Overview Slides (with our generated GIF reel preview!)
-      const oIn = easeOut(lin(T, 7.75, 8.15));
-      const autoSlide = lin(T, 8.85, 9.25);
-      if (T < 8.75) slideManualRef.current = null;
+      // Stop 5: Sunlit Overview Slides
+      const oIn = easeOut(lin(T, 7.65, 8.05));
+      const autoSlide = lin(T, 8.8, 9.2);
+      if (T < 8.7) slideManualRef.current = null;
       const goal = slideManualRef.current === null ? autoSlide : slideManualRef.current;
-      slideMix += (goal - slideMix) * (slideManualRef.current === null ? 1 : 0.12);
+      slideMix += (goal - slideMix) * (slideManualRef.current === null ? 1 : 0.14);
       const sm = slideMix;
 
-      applyShow(s1Ref.current, oIn * (1 - sm), `translateY(-50%) scale(${1.12 - 0.12 * oIn})`, (1 - oIn) * 10 + sm * 8);
-      applyShow(s2Ref.current, oIn * sm, "translateY(-50%)", (1 - sm) * 8);
+      applyLayer(s1Ref.current, oIn * (1 - sm), `translateY(-50%) scale(${(1.08 - 0.08 * oIn).toFixed(3)})`);
+      applyLayer(s2Ref.current, oIn * sm, `translateY(-50%) scale(${(0.96 + 0.04 * sm).toFixed(3)})`);
       if (s1Ref.current) s1Ref.current.style.pointerEvents = oIn * (1 - sm) > 0.5 ? "auto" : "none";
       if (s2Ref.current) s2Ref.current.style.pointerEvents = oIn * sm > 0.5 ? "auto" : "none";
 
       if (arrowsRef.current) {
-        const ao = lin(T, 8.35, 8.7);
+        const ao = lin(T, 8.15, 8.5);
         arrowsRef.current.style.opacity = ao.toFixed(3);
         arrowsRef.current.style.pointerEvents = ao > 0.4 ? "auto" : "none";
       }
@@ -369,51 +383,41 @@ export function KaldorWalkthrough({
 
   const displayPlans = state.plans.slice(0, 3);
   const eliteIdx = Math.max(0, displayPlans.length - 1);
+  const activeRoom = ROOM_PREVIEWS[ethosRoom];
+  const activeRoomStats = state.spaces[activeRoom.spaceIdx];
 
   return (
     <div id="top" className="relative bg-[var(--bg)] text-[var(--ink)]">
       {/* PINNED SUNLIT 3D CAMERA STAGE */}
-      <div className="no-print fixed inset-0 overflow-hidden bg-[var(--bg)]">
-        {/* Layer 1: Hero Travertine Hall */}
+      <div className="no-print fixed inset-0 z-0 overflow-hidden bg-[var(--bg)]">
         <div
           ref={bgHeroRef}
           aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center will-change-transform"
+          className="absolute -inset-10 bg-cover bg-center will-change-transform"
           style={{ backgroundImage: "url('/images/hero-gym.jpg')" }}
         />
-        {/* Layer 2: Oak Platforms */}
         <div
           ref={bgWeightsRef}
           aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center will-change-transform"
+          className="absolute -inset-10 bg-cover bg-center will-change-transform"
           style={{ backgroundImage: "url('/images/space-weights.jpg')", opacity: 0, visibility: "hidden" }}
         />
-        {/* Layer 3: Conditioning Deck */}
         <div
-          ref={bgCondRef}
+          ref={bgEthosRef}
           aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center will-change-transform"
-          style={{ backgroundImage: "url('/images/space-conditioning.jpg')", opacity: 0, visibility: "hidden" }}
+          className="absolute -inset-10 bg-cover bg-center transition-[background-image] duration-500 will-change-transform"
+          style={{ backgroundImage: `url('${activeRoom.image}')`, opacity: 0, visibility: "hidden" }}
         />
-        {/* Layer 4: Cedar Mobility & Recovery */}
-        <div
-          ref={bgRecRef}
-          aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center will-change-transform"
-          style={{ backgroundImage: "url('/images/space-recovery.jpg')", opacity: 0, visibility: "hidden" }}
-        />
-        {/* Layer 5: Limestone Philosophy Studio */}
         <div
           ref={bgStudioRef}
           aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center will-change-transform"
+          className="absolute -inset-10 bg-cover bg-center will-change-transform"
           style={{ backgroundImage: "url('/images/philosophy-studio.jpg')", opacity: 0, visibility: "hidden" }}
         />
-        {/* Layer 6: Finale Sunlit Pull-back */}
         <div
           ref={bgFinaleRef}
           aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center will-change-transform"
+          className="absolute -inset-10 bg-cover bg-center will-change-transform"
           style={{ backgroundImage: "url('/images/hero-gym.jpg')", opacity: 0, visibility: "hidden" }}
         />
 
@@ -423,20 +427,20 @@ export function KaldorWalkthrough({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(246,243,238,0.68) 0%, rgba(246,243,238,0.16) 22%, rgba(246,243,238,0.18) 68%, rgba(246,243,238,0.82) 100%)",
+              "linear-gradient(180deg, rgba(246,243,238,0.72) 0%, rgba(246,243,238,0.12) 24%, rgba(246,243,238,0.34) 56%, rgba(246,243,238,0.92) 86%, rgba(246,243,238,0.96) 100%)",
           }}
         />
 
         {/* 1600x900 SCENE LAYER */}
         <div
           ref={sceneRef}
-          className="pointer-events-none absolute left-1/2 top-1/2 origin-top-left"
+          className="pointer-events-none absolute left-1/2 top-1/2 origin-top-left will-change-transform"
           style={{ width: 1600, height: 900 }}
         >
           {/* Sign A */}
           <div
             ref={signARef}
-            className="font-display absolute left-0 top-0 whitespace-nowrap rounded-3xl border border-[#FFFCF8]/60 bg-[#F6F3EE]/62 px-7 py-3 text-center font-medium uppercase text-[var(--ink)] backdrop-blur-md"
+            className="font-display absolute left-0 top-0 whitespace-nowrap rounded-3xl border border-[#FFFCF8]/70 bg-[#F6F3EE]/72 px-7 py-3 text-center font-medium uppercase text-[var(--ink)] backdrop-blur-md will-change-transform"
             style={{ boxShadow: "0 18px 44px rgba(30,27,24,0.12)" }}
           >
             Kaldor
@@ -448,8 +452,8 @@ export function KaldorWalkthrough({
           {/* Sign B */}
           <div
             ref={signBRef}
-            className="font-display absolute left-0 top-0 whitespace-nowrap text-center font-medium italic leading-[1.0] text-[var(--ink)]"
-            style={{ textShadow: "0 6px 32px rgba(246,243,238,0.92)", opacity: 0 }}
+            className="font-display absolute left-0 top-0 whitespace-nowrap rounded-3xl border border-[#FFFCF8]/60 bg-[#F6F3EE]/62 px-7 py-3 text-center font-medium italic leading-[1.0] text-[var(--ink)] backdrop-blur-md will-change-transform"
+            style={{ opacity: 0, boxShadow: "0 18px 44px rgba(30,27,24,0.12)" }}
           >
             Form over
             <br />
@@ -459,22 +463,22 @@ export function KaldorWalkthrough({
           {/* Wall Slogan */}
           <div
             ref={wallRef}
-            className="font-display absolute left-0 top-0 whitespace-nowrap font-medium italic leading-[0.9] text-[#FFFCF8]"
-            style={{ fontSize: 88, opacity: 0, textShadow: "0 10px 44px rgba(30,27,24,0.65)" }}
+            className="font-display absolute left-0 top-0 whitespace-nowrap font-medium italic leading-[0.9] text-[#FFFCF8] will-change-transform"
+            style={{ fontSize: 88, opacity: 0, textShadow: "0 10px 44px rgba(30,27,24,0.62)" }}
           >
             Built for
             <br />
             focus.
           </div>
 
-          {/* Stop 2: Frosted Warm Travertine Zone Card */}
+          {/* Stop 2: Frosted Zone Card */}
           <div
             ref={zoneRef}
             onMouseEnter={() => setZoneOpen(true)}
             onMouseLeave={() => setZoneOpen(false)}
             onClick={() => setZoneOpen((v) => !v)}
             data-testid="walkthrough-zone-card"
-            className={`ka-glass ka-zone absolute left-0 top-0 w-[350px] origin-left p-7 ${zoneOpen ? "open" : ""}`}
+            className={`ka-glass ka-zone absolute left-0 top-0 w-[350px] origin-left p-7 will-change-transform ${zoneOpen ? "open" : ""}`}
             style={{ opacity: 0 }}
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
@@ -503,11 +507,11 @@ export function KaldorWalkthrough({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  jumpToT(6.95);
+                  jumpToStopIdx(3);
                 }}
                 className="h-[40px] cursor-pointer rounded-full bg-[var(--ink)] px-5 text-[13px] font-medium text-[var(--surface)] transition-colors hover:bg-[var(--accent)]"
               >
-                Explore Tiers
+                Explore Plans
               </button>
               <button
                 type="button"
@@ -515,18 +519,18 @@ export function KaldorWalkthrough({
                   e.stopPropagation();
                   onOpenCoach();
                 }}
-                className="ka-zone-coach h-[40px] cursor-pointer whitespace-nowrap rounded-full border border-[var(--ink)]/35 bg-[var(--surface)]/70 px-4 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="ka-zone-coach h-[40px] cursor-pointer whitespace-nowrap rounded-full border border-[var(--ink)]/35 bg-[var(--surface)]/75 px-4 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 Book a Coach
               </button>
             </div>
           </div>
 
-          {/* Stop 4: Receding 3D Membership Plans Fan (all our own photos!) */}
+          {/* Stop 4: Receding 3D Membership Plans Fan */}
           <div
             ref={plansRef}
             id="plans"
-            className="absolute left-0 top-0 flex items-end"
+            className="absolute left-0 top-0 flex items-end will-change-transform"
             style={{ perspective: "1200px", visibility: "hidden" }}
           >
             {displayPlans.map((plan, idx) => {
@@ -541,7 +545,7 @@ export function KaldorWalkthrough({
                   onMouseEnter={() => isLast && setEliteLift(true)}
                   onMouseLeave={() => isLast && setEliteLift(false)}
                   data-testid={`walkthrough-plan-${plan.name.toLowerCase().replace(/\s+/g, "-")}`}
-                  className={`ka-glass ka-plan relative w-[248px] shrink-0 origin-bottom p-3.5 transition-transform duration-500 ${
+                  className={`ka-glass ka-plan relative w-[248px] shrink-0 origin-bottom p-3.5 transition-transform duration-300 will-change-transform ${
                     isLast && eliteLift ? "lift" : ""
                   }`}
                   style={{ opacity: 0, transitionTimingFunction: "var(--ease)" }}
@@ -583,48 +587,69 @@ export function KaldorWalkthrough({
           </div>
         </div>
 
-        {/* Stop 3: Centered Philosophy & Live Metrics Glass Card (screen space!) */}
+        {/* Stop 3: Interactive Ethos + Live Room Preview Switcher */}
         <div
           ref={philRef}
-          className="ka-glass pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(640px,90vw)] p-6 text-center sm:p-9"
+          className="ka-glass pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(660px,92vw)] p-5 text-center will-change-transform sm:p-8"
           style={{ opacity: 0, visibility: "hidden" }}
         >
           <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[var(--accent)]">
-            Conditioning · Recovery · Ethos
+            Interactive Room Preview
           </p>
-          <blockquote className="font-display mt-3 text-3xl font-normal italic leading-tight text-[var(--ink)] sm:text-4xl">
+          <blockquote className="font-display mt-2.5 text-2xl font-normal italic leading-tight text-[var(--ink)] sm:text-4xl">
             &ldquo;Strength asks only for light, space, and disciplined repetition.&rdquo;
           </blockquote>
-          <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 sm:grid-cols-4">
+
+          {/* 1-tap room switcher updates the full-screen sunlit room behind the card! */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {ROOM_PREVIEWS.map((rm, idx) => {
+              const sp = state.spaces[rm.spaceIdx];
+              const active = ethosRoom === idx;
+              return (
+                <button
+                  key={rm.id}
+                  type="button"
+                  onClick={() => setEthosRoom(idx as 0 | 1 | 2)}
+                  data-testid={`ethos-room-${rm.id}`}
+                  className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium transition-all ${
+                    active
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)] shadow-md"
+                      : "border-[var(--line)] bg-[var(--surface)]/80 text-[var(--ink)] hover:border-[var(--accent)]"
+                  }`}
+                >
+                  {rm.label}{" "}
+                  <span className="tabular-nums-mono opacity-80">
+                    {sp?.currentAthletes ?? 0}/{sp?.capacity ?? 12}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-4 text-xs">
             <div>
-              <p className="font-display text-3xl font-medium text-[var(--ink)]">420</p>
+              <p className="font-display text-2xl font-medium text-[var(--ink)] sm:text-3xl">420</p>
               <p className="text-[11px] text-[var(--ink-muted)]">Capped members</p>
             </div>
             <div>
-              <p className="font-display text-3xl font-medium text-[var(--ink)]">14,000</p>
+              <p className="font-display text-2xl font-medium text-[var(--ink)] sm:text-3xl">14,000</p>
               <p className="text-[11px] text-[var(--ink-muted)]">Sq ft sunlit hall</p>
             </div>
             <div>
-              <p className="tabular-nums-mono font-display text-3xl font-medium text-[var(--ink)]">
-                {state.spaces[1]?.currentAthletes ?? 5}/{state.spaces[1]?.capacity ?? 16}
+              <p className="tabular-nums-mono font-display text-2xl font-medium text-[var(--accent)] sm:text-3xl">
+                {activeRoomStats?.currentAthletes ?? 0}/{activeRoomStats?.capacity ?? 12}
               </p>
-              <p className="text-[11px] text-[var(--ink-muted)]">Conditioning live</p>
-            </div>
-            <div>
-              <p className="tabular-nums-mono font-display text-3xl font-medium text-[var(--ink)]">
-                {state.spaces[2]?.currentAthletes ?? 3}/{state.spaces[2]?.capacity ?? 12}
-              </p>
-              <p className="text-[11px] text-[var(--ink-muted)]">Recovery live</p>
+              <p className="text-[11px] text-[var(--ink-muted)]">{activeRoom.label} now</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* WARM EDITORIAL HEADER */}
-      <header className="ka-nav no-print fixed inset-x-0 top-0 z-20 flex items-center border-b border-[var(--line)]/70 bg-[var(--bg)]/78 backdrop-blur-md">
+      {/* CLEAN EDITORIAL HEADER */}
+      <header className="ka-nav no-print fixed inset-x-0 top-0 z-20 flex items-center border-b border-[var(--line)]/70 bg-[var(--bg)]/84 backdrop-blur-md">
         <button
           type="button"
-          onClick={() => jumpToT(0)}
+          onClick={() => jumpToStopIdx(0)}
           className="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap"
         >
           <span className="font-display flex size-8 items-center justify-center rounded-full border border-[var(--ink)]/20 bg-[var(--surface)] text-lg font-medium text-[var(--ink)]">
@@ -635,44 +660,38 @@ export function KaldorWalkthrough({
           </span>
         </button>
 
-        <nav className="ml-10 hidden items-center gap-7 text-sm text-[var(--ink-muted)] lg:flex" aria-label="Primary">
-          <button type="button" onClick={() => jumpToT(0)} className="cursor-pointer hover:text-[var(--ink)]">
-            Hall
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpToT(3.3)}
-            className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--ink)]"
-          >
-            Spaces <ChevronDown className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onOpenCoach}
-            data-testid="nav-coach-btn"
-            className="cursor-pointer hover:text-[var(--ink)]"
-          >
-            Coaches
-          </button>
-          <button
-            type="button"
-            onClick={() => jumpToT(6.95)}
-            className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--ink)]"
-          >
-            Membership <ChevronDown className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenPlans("import")}
-            data-testid="open-csv-pilot-btn"
-            className="cursor-pointer hover:text-[var(--accent)]"
-          >
-            Pilot
-          </button>
+        {/* Direct 1-click room navigation on desktop */}
+        <nav className="ml-8 hidden items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)]/75 p-1 lg:flex" aria-label="Room stops">
+          {STOPS.map((st, idx) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => jumpToStopIdx(idx)}
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                activeIdx === idx
+                  ? "bg-[var(--ink)] text-[var(--surface)]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
           <FloorStatusPill onClick={onOpenOps} />
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            data-testid="open-all-tools-btn"
+            aria-expanded={menuOpen}
+            className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] md:inline-flex"
+          >
+            {menuOpen ? <X className="size-3.5" /> : <Sparkles className="size-3.5 text-[var(--accent)]" />}
+            Tools
+            <ChevronDown className={`size-3.5 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
+          </button>
 
           <button
             type="button"
@@ -694,15 +713,6 @@ export function KaldorWalkthrough({
 
           <button
             type="button"
-            onClick={() => setSearchHint((v) => !v)}
-            aria-label="Quick navigation"
-            className="hidden size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/80 text-[var(--ink)] hover:border-[var(--accent)] md:inline-flex"
-          >
-            <Search className="size-4" />
-          </button>
-
-          <button
-            type="button"
             onClick={() => onOpenTrial()}
             data-testid="open-trial-btn"
             className="ka-trial-pill cursor-pointer whitespace-nowrap rounded-full bg-[var(--ink)] font-medium text-[var(--surface)] transition-colors hover:bg-[var(--accent)]"
@@ -714,48 +724,103 @@ export function KaldorWalkthrough({
       </header>
 
       {/* Scroll Progress Hairline */}
-      <div className="no-print fixed inset-x-0 top-[66px] z-20 h-[2px] bg-[var(--line)]/40 md:top-[76px]">
+      <div className="no-print fixed inset-x-0 top-[66px] z-20 h-[2.5px] bg-[var(--line)]/40 md:top-[76px]">
         <div
           ref={progressRef}
-          className="h-full origin-left bg-[var(--accent)]"
+          className="h-full origin-left bg-[var(--accent)] will-change-transform"
           style={{ transform: "scaleX(0)" }}
         />
       </div>
 
-      {/* Quick Command Menu */}
-      {searchHint ? (
-        <div className="ka-glass no-print fixed right-7 top-20 z-30 flex w-72 flex-col gap-1 p-2.5 text-xs" role="menu">
-          <p className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-            Jump to view
+      {/* Unified Quick-Access Tools Hub (1-click access to EVERY feature!) */}
+      {menuOpen ? (
+        <div
+          className="ka-glass no-print fixed right-6 top-20 z-40 w-80 p-3 text-xs"
+          role="menu"
+          data-testid="tools-hub-menu"
+        >
+          <p className="px-2.5 pb-2 pt-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--accent)]">
+            All Club OS Views
           </p>
-          {[
-            { label: "Daily Desk (Floor + QR Gate)", fn: onOpenOps },
-            { label: "Member Pass (Rotating QR)", fn: onOpenPass },
-            { label: "Coach Studio (-1 PT + Macros)", fn: onOpenCoach },
-            { label: "Billing, Plans & GST", fn: () => onOpenPlans("billing") },
-            { label: "14-Day Pilot · CSV Check", fn: () => onOpenPlans("import") },
-          ].map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => {
-                setSearchHint(false);
-                item.fn();
-              }}
-              className="cursor-pointer rounded-xl px-3 py-2 text-left text-[var(--ink)] hover:bg-[var(--surface-alt)]"
-            >
-              {item.label}
-            </button>
-          ))}
+          <div className="flex flex-col gap-1">
+            {[
+              { label: "Daily Desk", sub: "Floor status, QR gate & audit log", icon: SlidersHorizontal, fn: onOpenOps, testId: "hub-desk" },
+              { label: "Member Pass", sub: "90s rotating QR, workouts & macros", icon: QrCode, fn: onOpenPass, testId: "hub-pass" },
+              { label: "Coach Studio", sub: "PT credits, sets & weekly split", icon: Dumbbell, fn: onOpenCoach, testId: "hub-coach" },
+              { label: "Billing & Plans", sub: "UPI approvals, GST invoices & CRUD", icon: ReceiptIndianRupee, fn: () => onOpenPlans("billing"), testId: "hub-billing" },
+              { label: "14-Day CSV Pilot", sub: "Local member roster dry-run check", icon: FileSpreadsheet, fn: () => onOpenPlans("import"), testId: "hub-csv" },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  data-testid={item.testId}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    item.fn();
+                  }}
+                  className="flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[var(--surface-alt)]/80"
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--ink)] text-[var(--surface)]">
+                    <Icon className="size-4" />
+                  </span>
+                  <span>
+                    <strong className="block text-[12px] font-semibold text-[var(--ink)]">{item.label}</strong>
+                    <span className="text-[11px] text-[var(--ink-muted)]">{item.sub}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-2 border-t border-[var(--line)] pt-2.5 px-1">
+            <InstallAppButton variant="outline" className="w-full" />
+          </div>
         </div>
       ) : null}
 
-      {/* HERO SKEWED HEADLINE */}
-      <div ref={heroRef} className="ka-hero no-print pointer-events-none fixed z-10 origin-bottom-left">
+      {/* DESKTOP RIGHT-SIDE VERTICAL ROOM RAIL (always 1-click navigation!) */}
+      <aside
+        aria-label="Scene navigation"
+        className="no-print fixed right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-end gap-2.5 md:flex"
+      >
+        {STOPS.map((st, idx) => {
+          const active = activeIdx === idx;
+          return (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => jumpToStopIdx(idx)}
+              data-testid={`rail-stop-${st.id}`}
+              className="group flex cursor-pointer items-center gap-2.5"
+            >
+              <span
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-all ${
+                  active
+                    ? "bg-[var(--ink)] text-[var(--surface)] opacity-100"
+                    : "bg-[var(--surface)]/85 text-[var(--ink-muted)] opacity-0 backdrop-blur-sm group-hover:opacity-100"
+                }`}
+              >
+                {st.num} {st.label}
+              </span>
+              <span
+                className={`block rounded-full transition-all ${
+                  active
+                    ? "h-6 w-2 bg-[var(--accent)] shadow-sm"
+                    : "size-2 bg-[var(--ink)]/30 group-hover:bg-[var(--accent)]"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </aside>
+
+      {/* HERO HEADLINE + DIRECT NEXT-STOP PILL */}
+      <div ref={heroRef} className="ka-hero no-print fixed z-10 origin-bottom-left will-change-transform">
         <h1
-          className="ka-hero-h1 font-display font-medium leading-[0.94] tracking-tight text-[var(--ink)]"
+          className="ka-hero-h1 font-display pointer-events-none font-medium leading-[0.94] tracking-tight text-[var(--ink)]"
           style={{
-            transform: "perspective(1400px) rotateY(10deg) rotateZ(-1.5deg)",
+            transform: "perspective(1400px) rotateY(8deg) rotateZ(-1.2deg)",
             transformOrigin: "0 100%",
             textShadow: "0 6px 36px rgba(246,243,238,0.85)",
           }}
@@ -765,14 +830,30 @@ export function KaldorWalkthrough({
           strength.
         </h1>
         <p
-          className="mt-3 max-w-[min(28rem,calc(100vw-40px))] text-xs text-[var(--ink-muted)] sm:text-sm"
+          className="pointer-events-none mt-3 max-w-[min(28rem,calc(100vw-40px))] text-xs text-[var(--ink-muted)] sm:text-sm"
           data-testid="hero-floor-note"
         >
-          Scroll to walk every room · {floor.note}
+          {floor.note}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => jumpToStopIdx(1)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--ink)] px-5 py-2.5 text-xs font-medium text-[var(--surface)] transition-colors hover:bg-[var(--accent)]"
+          >
+            Start Tour <ArrowDown className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => jumpToStopIdx(3)}
+            className="cursor-pointer rounded-full border border-[var(--ink)]/25 bg-[var(--surface)]/82 px-4 py-2.5 text-xs font-medium text-[var(--ink)] backdrop-blur-sm hover:border-[var(--accent)]"
+          >
+            View Plans
+          </button>
+        </div>
       </div>
 
-      {/* FINALE OVERVIEW SLIDES (uses our animated kaldor-walkthrough.gif!) */}
+      {/* FINALE OVERVIEW SLIDES */}
       <div
         id="over"
         className="no-print pointer-events-none fixed left-1/2 top-1/2 z-10 w-[min(860px,92vw)] -translate-x-1/2 -translate-y-1/2 text-center"
@@ -792,13 +873,24 @@ export function KaldorWalkthrough({
           <p className="mx-auto mt-4 max-w-md text-sm text-[var(--ink-muted)]">
             Capped membership, calibrated platforms, rotating QR access, and calm recovery suites.
           </p>
-          <button
-            type="button"
-            onClick={() => onOpenTrial()}
-            className="mt-7 cursor-pointer rounded-full bg-[var(--ink)] px-8 py-3.5 text-sm font-medium text-[var(--surface)] transition-colors hover:bg-[var(--accent)]"
-          >
-            Book a Trial Pass
-          </button>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenTrial()}
+              className="cursor-pointer rounded-full bg-[var(--ink)] px-7 py-3 text-xs font-semibold text-[var(--surface)] hover:bg-[var(--accent)]"
+            >
+              Book a Trial Pass
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                slideManualRef.current = 1;
+              }}
+              className="cursor-pointer rounded-full border border-[var(--ink)]/25 bg-[var(--surface)] px-6 py-3 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
+            >
+              14-Day Pilot →
+            </button>
+          </div>
         </div>
 
         <div
@@ -806,8 +898,7 @@ export function KaldorWalkthrough({
           className="ka-glass absolute inset-x-0 top-1/2 mx-auto max-w-2xl px-6 py-8 sm:px-10 sm:py-10"
           style={{ opacity: 0, visibility: "hidden" }}
         >
-          {/* Our own generated animated Kaldor walkthrough GIF! */}
-          <div className="mx-auto mb-5 w-full max-w-[360px] overflow-hidden rounded-2xl border border-[var(--line)] shadow-lg">
+          <div className="mx-auto mb-4 w-full max-w-[340px] overflow-hidden rounded-2xl border border-[var(--line)] shadow-lg">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/kaldor-walkthrough.gif"
@@ -821,7 +912,7 @@ export function KaldorWalkthrough({
           <h2 className="font-display mt-1.5 text-4xl font-medium text-[var(--ink)] sm:text-5xl">
             Book a Custom Launch
           </h2>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => onOpenTrial("14-Day Launch Pilot")}
@@ -858,7 +949,7 @@ export function KaldorWalkthrough({
           onClick={() => {
             slideManualRef.current = 1;
           }}
-          className="fixed right-4 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/88 text-[var(--ink)] shadow-md backdrop-blur-sm hover:border-[var(--accent)] sm:right-7"
+          className="fixed right-4 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/88 text-[var(--ink)] shadow-md backdrop-blur-sm hover:border-[var(--accent)] sm:right-16"
         >
           <ChevronRight className="size-5" />
         </button>
@@ -867,7 +958,7 @@ export function KaldorWalkthrough({
       {/* INDICATOR DOTS */}
       <div
         ref={dotsRef}
-        className="no-print fixed bottom-20 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 md:bottom-8"
+        className="no-print fixed bottom-28 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 md:bottom-8"
         style={{ opacity: 0 }}
       >
         <button
@@ -892,22 +983,49 @@ export function KaldorWalkthrough({
         />
       </div>
 
-      {/* Bottom-right Active Stop Pill + Terracotta Next-Stop Circle */}
-      <div className="no-print fixed bottom-6 right-6 z-20 hidden items-center gap-3 md:flex">
-        <span className="rounded-full border border-[var(--line)] bg-[var(--surface)]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)] backdrop-blur-md">
-          {activeStopLabel}
-        </span>
+      {/* MOBILE QUICK-JUMP CHIPS (above bottom dock for 1-tap room switching!) */}
+      <div className="no-scrollbar no-print fixed inset-x-0 bottom-[70px] z-20 flex justify-center px-3 md:hidden">
+        <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[var(--line)] bg-[var(--surface)]/88 p-1 shadow-md backdrop-blur-md">
+          {STOPS.map((st, idx) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => jumpToStopIdx(idx)}
+              className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                activeIdx === idx
+                  ? "bg-[var(--ink)] text-[var(--surface)]"
+                  : "text-[var(--ink-muted)]"
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop Prev / Next quick-step bar */}
+      <div className="no-print fixed bottom-6 right-6 z-20 hidden items-center gap-2 md:flex">
+        <button
+          type="button"
+          onClick={() => jumpToStopIdx(activeIdx - 1)}
+          disabled={activeIdx === 0}
+          aria-label="Previous room"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/88 text-[var(--ink)] backdrop-blur-md hover:border-[var(--accent)] disabled:opacity-35"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
         <button
           type="button"
           onClick={cycleNextStop}
-          title="Next room"
-          aria-label="Next room"
-          className="size-9 cursor-pointer rounded-full bg-[var(--accent)] shadow-lg transition-transform hover:scale-110"
-        />
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-lg transition-transform hover:scale-105"
+        >
+          <Compass className="size-3.5" />
+          {activeIdx === STOPS.length - 1 ? "Back to Top" : `Next: ${STOPS[activeIdx + 1].label}`}
+        </button>
       </div>
 
-      {/* 900vh SCROLL TRACK */}
-      <div id="track" className="relative h-[900vh] w-full" aria-hidden="true" />
+      {/* Compact 560vh smooth track (way snappier than 900vh!) */}
+      <div id="track" className="pointer-events-none relative -z-10 h-[560vh] w-full" aria-hidden="true" />
     </div>
   );
 }
