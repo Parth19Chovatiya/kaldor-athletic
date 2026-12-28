@@ -51,7 +51,7 @@ export function Drawer({
         <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-5 sm:px-7">
           <div>
             {subtitle ? (
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--ink-muted)]">
+              <p className="font-hand text-xl leading-none text-[var(--accent)]">
                 {subtitle}
               </p>
             ) : null}

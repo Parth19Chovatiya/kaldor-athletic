@@ -87,7 +87,10 @@ export function TrialDrawer({ open, onClose, planInterest }: TrialDrawerProps) {
             ) : null}
           </div>
           <p className="mt-4 text-xs leading-relaxed text-[var(--ink-muted)]">
-            This request is now visible in the Ops portal under Trial Leads. Our reception team will confirm your arrival time by phone.
+            Your visit is logged at the front desk. Reception will call to confirm your preferred window.
+          </p>
+          <p className="font-hand mt-3 text-2xl text-[var(--accent)]">
+            See you on the floor — Arjun
           </p>
           <button
             type="button"

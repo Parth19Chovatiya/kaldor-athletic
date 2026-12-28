@@ -89,7 +89,7 @@ function makeSeedState(): KaldorState {
     capacity: 64,
     floorOverride: "auto",
     floorExpiresAt: null,
-    floorNote: "Sunlit platforms open — three oak squat bays free this morning.",
+    floorNote: "Three oak squat bays are free right now.",
     quietWindow: "11:00 AM – 4:00 PM IST",
     spaces: [
       {

@@ -1,35 +1,42 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Caveat, DM_Sans, Fraunces, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { KaldorProvider } from "@/lib/kaldor-store";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
-const cormorant = Cormorant_Garamond({
+const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  variable: "--font-fraunces",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-caveat",
+  display: "swap",
+});
+
+const ibmMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+  variable: "--font-ibm-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "KALDOR ATHLETIC — Sunlit 3D Walk-Through & Club OS",
+  title: "Kaldor Athletic | Strength & Recovery Club, Gandhinagar",
   description:
-    "Warm architectural strength club with a reversible scroll-driven 3D camera journey, live floor status, dynamic QR gate, Coach Studio, UPI-to-GST billing, and installable PWA.",
+    "Sunlit strength and recovery club in Gandhinagar. Interactive room walk-through, live floor status, rotating QR keycard, coach programming, GST billing, and installable mobile app.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -49,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6F3EE",
+  themeColor: "#F4EFE6",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -59,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${ibmMono.variable}`}
     >
       <body className="bg-[var(--bg)] text-[var(--ink)] selection:bg-[var(--accent)] selection:text-[var(--surface)]">
         <ServiceWorkerRegister />

@@ -62,6 +62,7 @@ export function MemberPassDrawer({
   const [copiedToken, setCopiedToken] = useState(false);
 
   const [restSeconds, setRestSeconds] = useState(0);
+  const [restTarget, setRestTarget] = useState(90);
   const [planId, setPlanId] = useState(state.plans[1]?.id ?? state.plans[0]?.id ?? "");
   const [utr, setUtr] = useState("");
   const [upiHandle, setUpiHandle] = useState("");
@@ -96,7 +97,32 @@ export function MemberPassDrawer({
 
   useEffect(() => {
     if (restSeconds <= 0) return;
-    const t = window.setTimeout(() => setRestSeconds((s) => Math.max(0, s - 1)), 1000);
+    const t = window.setTimeout(() => {
+      setRestSeconds((s) => {
+        const next = Math.max(0, s - 1);
+        if (next === 0) {
+          try {
+            const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+            if (Ctx) {
+              const ctx = new Ctx();
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(528, ctx.currentTime);
+              gain.gain.setValueAtTime(0.08, ctx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start();
+              osc.stop(ctx.currentTime + 0.6);
+            }
+          } catch {
+            // Audio autoplay blocked — silent visual finish is fine
+          }
+        }
+        return next;
+      });
+    }, 1000);
     return () => window.clearTimeout(t);
   }, [restSeconds]);
 
@@ -375,19 +401,60 @@ export function MemberPassDrawer({
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Timer className="size-4 text-[var(--accent)]" />
-                <span className="tabular-nums-mono">
-                  {restSeconds > 0 ? `${formatMmSs(restSeconds)} rest` : "Rest timer"}
-                </span>
+              <div className="flex items-center gap-2.5 text-sm font-medium">
+                <div className="relative flex size-10 shrink-0 items-center justify-center">
+                  <svg viewBox="0 0 40 40" className="size-10 -rotate-90">
+                    <circle
+                      cx="20"
+                      cy="20"
+                      r="16"
+                      fill="none"
+                      stroke="var(--line)"
+                      strokeWidth="3"
+                    />
+                    <circle
+                      cx="20"
+                      cy="20"
+                      r="16"
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeDasharray={100.5}
+                      strokeDashoffset={
+                        restSeconds > 0
+                          ? 100.5 * (1 - restSeconds / Math.max(1, restTarget))
+                          : 100.5
+                      }
+                      style={{ transition: "stroke-dashoffset 0.9s linear" }}
+                    />
+                  </svg>
+                  <Timer className="absolute size-3.5 text-[var(--accent)]" />
+                </div>
+                <div>
+                  <span className="tabular-nums-mono block text-sm font-semibold leading-none text-[var(--ink)]">
+                    {restSeconds > 0 ? formatMmSs(restSeconds) : "Ready"}
+                  </span>
+                  <span className="text-[11px] text-[var(--ink-muted)]">
+                    {restSeconds > 0 ? "rest remaining" : "pick rest window"}
+                  </span>
+                </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[60, 90, 120, 150].map((s) => (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => setRestSeconds(s)}
-                    className="tabular-nums-mono cursor-pointer rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs hover:border-[var(--accent)]"
+                    data-testid={`rest-preset-${s}`}
+                    onClick={() => {
+                      setRestTarget(s);
+                      setRestSeconds(s);
+                    }}
+                    className={`tabular-nums-mono cursor-pointer rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                      restSeconds > 0 && restTarget === s
+                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--surface)]"
+                        : "border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)]"
+                    }`}
                   >
                     {s}s
                   </button>
@@ -403,6 +470,9 @@ export function MemberPassDrawer({
                 ) : null}
               </div>
             </div>
+            <p className="font-hand mt-3 text-xl leading-snug text-[var(--accent)]">
+              &ldquo;Slow down the eccentric today — leave one clean rep in the tank.&rdquo; — Coach Devansh
+            </p>
           </div>
 
           {/* Exercise Checklist */}

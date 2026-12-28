@@ -1,20 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Kaldor Athletic — Warm Travertine, Terracotta & Brass */
-  --bg: #f6f3ee;
-  --surface: #fffcf8;
-  --surface-alt: #ede7dc;
-  --ink: #1e1b18;
-  --ink-muted: #6b6258;
-  --line: #dfd7ca;
-  --accent: #c25e2e;
-  --brass: #b88a44;
-  --ok: #2d6a4f;
-  --warn: #b46a1a;
-  --alert: #b4342d;
+  /* Kaldor Athletic — Sunlit Limestone, Burnished Cedar & Aged Brass */
+  --bg: #f4efe6;
+  --surface: #fcf9f3;
+  --surface-alt: #e8e0d1;
+  --ink: #191612;
+  --ink-muted: #635a50;
+  --line: #dbd1c1;
+  --accent: #9a4324;
+  --brass: #8f6a30;
+  --ok: #265c43;
+  --warn: #a15e14;
+  --alert: #9e2f29;
 
-  /* Responsive design units matching the scroll journey math */
   --u: min(calc(100vw / 1440), calc(100vh / 900));
   --s: max(calc(100vw / 1600), calc(100vh / 900));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -39,16 +38,17 @@
   --color-warn: var(--warn);
   --color-alert: var(--alert);
 
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Segoe Print", cursive;
+  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
 }
 
 html,
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -60,39 +60,66 @@ a {
 }
 
 .font-display {
-  font-family: var(--font-cormorant), Georgia, serif;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 45, "WONK" 0;
+}
+
+.font-hand {
+  font-family: var(--font-caveat), "Segoe Print", cursive;
 }
 
 .tabular-nums-mono {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-family: var(--font-ibm-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* Warm architectural frosted travertine glass */
+/* Tactile fine limestone paper grain so surfaces feel physical and printed */
+.paper-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Floating translucent card reserved for the 3D camera stage */
 .ka-glass {
-  background: linear-gradient(160deg, rgba(255, 252, 248, 0.86), rgba(237, 231, 220, 0.78));
-  border: 1px solid rgba(255, 252, 248, 0.65);
-  backdrop-filter: blur(18px) saturate(1.18);
-  -webkit-backdrop-filter: blur(18px) saturate(1.18);
-  border-radius: 22px;
-  box-shadow: 0 28px 64px rgba(30, 27, 24, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background: linear-gradient(165deg, rgba(252, 249, 243, 0.9), rgba(235, 227, 213, 0.84));
+  border: 1px solid rgba(25, 22, 18, 0.11);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border-radius: 18px;
+  box-shadow:
+    0 22px 48px rgba(25, 22, 18, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
   color: var(--ink);
 }
 
-.ka-glass-dark {
-  background: linear-gradient(160deg, rgba(38, 31, 25, 0.74), rgba(22, 18, 14, 0.8));
-  border: 1px solid rgba(232, 200, 152, 0.32);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  border-radius: 22px;
-  box-shadow: 0 30px 64px rgba(15, 11, 8, 0.36);
-  color: #fffcf8;
+/* Solid warm plaster sheet for editorial notes & receipts */
+.ka-paper {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 18px 42px rgba(25, 22, 18, 0.12),
+    0 2px 0 rgba(219, 209, 193, 0.6);
+  color: var(--ink);
+}
+
+/* Hand-pinned note tilt feel */
+.ka-note {
+  background: #fdf9ec;
+  border: 1px solid rgba(143, 106, 48, 0.28);
+  box-shadow: 0 10px 26px rgba(25, 22, 18, 0.1);
+  transform: rotate(-1.6deg);
 }
 
 .ka-zone-more {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s var(--ease);
+  transition: grid-template-rows 0.42s var(--ease);
 }
 
 .ka-zone.open .ka-zone-more {
@@ -108,8 +135,8 @@ a {
   pointer-events: none;
   transform: translateX(-6px);
   transition:
-    opacity 0.35s var(--ease),
-    transform 0.35s var(--ease);
+    opacity 0.32s var(--ease),
+    transform 0.32s var(--ease);
 }
 
 .ka-zone.open .ka-zone-coach {
@@ -119,7 +146,7 @@ a {
 }
 
 .ka-plan.lift {
-  transform: perspective(1200px) rotateY(-4deg) translateY(-18px) scale(1.26) !important;
+  transform: perspective(1200px) rotateY(-3deg) translateY(-18px) scale(1.2) !important;
   transform-origin: 35% 100%;
   z-index: 12 !important;
 }
@@ -131,7 +158,7 @@ a {
 }
 
 .ka-logo {
-  font-size: 20px;
+  font-size: 21px;
 }
 
 .ka-trial-pill {
@@ -143,11 +170,11 @@ a {
 
 .ka-hero {
   left: 44px;
-  bottom: 52px;
+  bottom: 48px;
 }
 
 .ka-hero-h1 {
-  font-size: clamp(3.1rem, 6.2vw, 5.8rem);
+  font-size: clamp(3.15rem, 6.1vw, 5.65rem);
 }
 
 @media (max-width: 820px), (max-aspect-ratio: 3/4) {
@@ -157,7 +184,7 @@ a {
     padding-right: 14px;
   }
   .ka-logo {
-    font-size: 15px;
+    font-size: 16px;
   }
   .ka-trial-pill {
     height: 36px;
@@ -167,10 +194,10 @@ a {
   }
   .ka-hero {
     left: 20px;
-    bottom: 124px;
+    bottom: 126px;
   }
   .ka-hero-h1 {
-    font-size: 48px;
+    font-size: 46px;
   }
 }
 
@@ -190,7 +217,7 @@ a {
 @keyframes drawerIn {
   from {
     transform: translateX(100%);
-    opacity: 0.92;
+    opacity: 0.94;
   }
   to {
     transform: translateX(0);
@@ -199,7 +226,22 @@ a {
 }
 
 .drawer-panel {
-  animation: drawerIn 0.36s var(--ease) both;
+  animation: drawerIn 0.34s var(--ease) both;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cmd-pop {
+  animation: popIn 0.18s var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -212,7 +254,10 @@ a {
 @media print {
   body {
     background: #ffffff !important;
-    color: #1e1b18 !important;
+    color: #191612 !important;
+  }
+  .paper-grain::before {
+    display: none !important;
   }
   .no-print {
     display: none !important;
@@ -222,9 +267,9 @@ a {
     position: static !important;
     width: 100% !important;
     max-width: 100% !important;
-    border: 1px solid #dfd7ca !important;
+    border: 1px solid #dbd1c1 !important;
     box-shadow: none !important;
     margin: 0 !important;
-    background: #fffcf8 !important;
+    background: #fcf9f3 !important;
   }
 }
