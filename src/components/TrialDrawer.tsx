@@ -100,7 +100,7 @@ export function TrialDrawer({ open, onClose, planInterest }: TrialDrawerProps) {
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-            Reserve your first session across the Strength Zone, conditioning floor, and recovery bay. Towels and lockers are ready on arrival.
+            Reserve a quiet, unhurried first session across all four sunlit bays. Towels, lockers, and herbal tea are prepared on arrival.
           </p>
 
           {planInterest ? (

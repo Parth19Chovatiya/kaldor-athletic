@@ -1,9 +1,13 @@
-const CACHE = "copperline-gym-v1";
+const CACHE = "kaldor-athletic-v4";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/media/plate.webp",
-  "/media/athletes.webp",
+  "/images/hero-gym.jpg",
+  "/images/philosophy-studio.jpg",
+  "/images/space-weights.jpg",
+  "/images/space-conditioning.jpg",
+  "/images/space-recovery.jpg",
+  "/images/space-coaching.jpg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",

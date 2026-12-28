@@ -26,7 +26,7 @@ import type {
   WhatsAppLog,
 } from "@/types/kaldor";
 
-const STORAGE_KEY = "copperline-gym-state-v1";
+const STORAGE_KEY = "kaldor-athletic-v4";
 
 export function formatInr(amount: number, decimals = 0): string {
   return new Intl.NumberFormat("en-IN", {
@@ -83,9 +83,9 @@ function makeSeedState(): KaldorState {
   };
 
   return {
-    clubName: "COPPERLINE GYM",
-    clubAddress: "14, Copperline Promenade, Sector 11, Gandhinagar 382011",
-    clubGstin: "24XXXXC8841E1Z2 (Demo)",
+    clubName: "KALDOR ATHLETIC",
+    clubAddress: "14, Sector 11 Promenade, Gandhinagar, Gujarat 382011",
+    clubGstin: "24XXXXK8841E1Z2 (Demo)",
     capacity: 64,
     floorOverride: "auto",
     floorExpiresAt: null,
@@ -139,24 +139,24 @@ function makeSeedState(): KaldorState {
     ],
     plans: [
       {
-        id: "plan-core",
-        name: "Core",
-        tagline: "Every zone, open early till late.",
+        id: "plan-offpeak",
+        name: "Off-Peak",
+        tagline: "Quiet midday access for unhurried sessions.",
         priceInr: 7900,
         durationDays: 90,
-        accessWindow: "05:30 AM – 10:30 PM IST",
+        accessWindow: "11:00 AM – 4:00 PM IST",
         ptCredits: 0,
         freezeDays: 7,
         perks: [
-          "Gym floor access across all zones",
+          "All 4 sunlit training spaces",
           "Digital QR keycard & towel service",
           "7 complimentary freeze days",
         ],
       },
       {
-        id: "plan-pro",
-        name: "Pro",
-        tagline: "All classes plus the full gym floor.",
+        id: "plan-allaccess",
+        name: "All-Access",
+        tagline: "Unlimited daylight hours across every studio bay.",
         priceInr: 16500,
         durationDays: 90,
         accessWindow: "05:30 AM – 10:30 PM IST",
@@ -164,24 +164,24 @@ function makeSeedState(): KaldorState {
         freezeDays: 14,
         featured: true,
         perks: [
-          "Classes & full gym floor access",
+          "Unrestricted peak & off-peak entry",
           "2 Private Coaching credits included",
           "14 freeze days · GST tax invoice",
         ],
       },
       {
-        id: "plan-elite",
-        name: "Elite",
-        tagline: "Coaching, recovery and every class, any time you like.",
+        id: "plan-founders",
+        name: "Founders",
+        tagline: "Dedicated coach, recovery suite & linen locker.",
         priceInr: 38500,
         durationDays: 180,
         accessWindow: "05:30 AM – 10:30 PM IST",
         ptCredits: 12,
         freezeDays: 30,
         perks: [
-          "Unlimited coaching, recovery & classes",
+          "Unlimited all-hours access",
           "12 Private Coaching sessions",
-          "Priority bay & 30 freeze days",
+          "Personal linen locker · 30 freeze days",
         ],
       },
     ],
@@ -306,9 +306,9 @@ function makeSeedState(): KaldorState {
         id: "inv-1",
         invoiceNumber: "KLD-202612-0041",
         paymentId: "pay-2",
-        clubName: "COPPERLINE GYM",
-        clubGstin: "24XXXXC8841E1Z2 (Demo)",
-        clubAddress: "14, Copperline Promenade, Sector 11, Gandhinagar 382011",
+        clubName: "KALDOR ATHLETIC",
+        clubGstin: "24XXXXK8841E1Z2 (Demo)",
+        clubAddress: "14, Sector 11 Promenade, Gandhinagar, Gujarat 382011",
         memberName: "Anaya P.",
         memberCode: "KLD-104",
         memberPhone: "+91 ••••• 44120",
@@ -358,7 +358,7 @@ function makeSeedState(): KaldorState {
         eventType: "renewal_7d",
         recipientName: "Devansh S.",
         recipientPhone: "+91 ••••• 77234",
-        message: "Warm reminder: your Off-Peak pass at Copperline Gym has 21 days remaining.",
+        message: "Warm reminder: your Off-Peak pass at Kaldor Athletic has 21 days remaining.",
         mode: "stub",
         timestamp: hoursAgoIso(4),
       },
@@ -551,7 +551,7 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
               "floor_cleared",
               activeMember.name,
               activeMember.phone,
-              "Floor is Quiet again at Copperline Gym — squat bays are open."
+              "Floor is Quiet again at Kaldor Athletic — oak platforms are open."
             ),
           ]
         : [];
@@ -583,7 +583,7 @@ export function KaldorProvider({ children }: { children: ReactNode }) {
         ...state,
         leads: [lead, ...state.leads],
         notifications: [
-          makeWaLog("trial_lead", lead.name, lead.phone, `Trial pass reserved (${lead.preferredSlot}) at Copperline Gym.`),
+          makeWaLog("trial_lead", lead.name, lead.phone, `Trial pass reserved (${lead.preferredSlot}) at Kaldor Athletic.`),
           ...state.notifications,
         ],
         auditLogs: withAudit(state, "LEAD_CREATED", `Trial pass reserved for ${lead.name}`),

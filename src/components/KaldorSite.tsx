@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CopperlineFlythrough } from "@/components/CopperlineFlythrough";
+import { KaldorWalkthrough } from "@/components/KaldorWalkthrough";
 import { TrialDrawer } from "@/components/TrialDrawer";
 import { MemberPassDrawer } from "@/components/MemberPassDrawer";
 import { OpsDrawer } from "@/components/OpsDrawer";
@@ -80,7 +80,7 @@ export function KaldorSite() {
 
   return (
     <>
-      <CopperlineFlythrough
+      <KaldorWalkthrough
         onOpenTrial={openTrial}
         onOpenPass={() => {
           closeAllDrawers();
@@ -111,7 +111,6 @@ export function KaldorSite() {
         onOpenTrial={() => openTrial()}
       />
 
-      {/* All-in-one Frosted Copper Glass Drawers */}
       <TrialDrawer open={trialOpen} onClose={() => setTrialOpen(false)} planInterest={trialPlan} />
       <MemberPassDrawer
         open={passOpen}

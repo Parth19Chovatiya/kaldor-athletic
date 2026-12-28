@@ -38,28 +38,24 @@ export function Drawer({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-[#0B0502]/65 backdrop-blur-md"
+      className="no-print fixed inset-0 z-50 flex justify-end bg-[#1E1B18]/38 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`drawer-panel flex h-full w-full flex-col border-l border-[rgba(232,180,138,0.28)] text-white shadow-2xl ${maxWidthClass}`}
-        style={{
-          background: "linear-gradient(165deg, rgba(46, 23, 10, 0.94), rgba(18, 9, 4, 0.97))",
-          backdropFilter: "blur(22px) saturate(1.2)",
-        }}
+        className={`drawer-panel flex h-full w-full flex-col border-l border-[var(--line)] bg-[var(--surface)]/97 text-[var(--ink)] shadow-2xl ${maxWidthClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] px-5 py-5 sm:px-7">
           <div>
             {subtitle ? (
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--apricot)]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--ink-muted)]">
                 {subtitle}
               </p>
             ) : null}
-            <h2 className="font-display mt-1 text-2xl font-extrabold uppercase leading-none tracking-tight text-white">
+            <h2 className="font-display mt-0.5 text-3xl font-medium leading-none tracking-tight text-[var(--ink)]">
               {title}
             </h2>
           </div>
@@ -67,7 +63,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-alt)]/70 text-white transition-colors hover:border-[var(--apricot)] hover:text-[var(--apricot)]"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] transition-colors hover:bg-[var(--surface-alt)]"
           >
             <X className="size-4" />
           </button>

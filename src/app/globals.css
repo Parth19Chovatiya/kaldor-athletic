@@ -1,33 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  /* Copperline Gym Core Palette */
-  --stage: #150b04;
-  --wall: #311508;
-  --wood: #774424;
-  --copper: #c06b35;
-  --apricot: #e8b48a;
-  --text: #ffffff;
+  /* Kaldor Athletic — Warm Travertine, Terracotta & Brass */
+  --bg: #f6f3ee;
+  --surface: #fffcf8;
+  --surface-alt: #ede7dc;
+  --ink: #1e1b18;
+  --ink-muted: #6b6258;
+  --line: #dfd7ca;
+  --accent: #c25e2e;
+  --brass: #b88a44;
+  --ok: #2d6a4f;
+  --warn: #b46a1a;
+  --alert: #b4342d;
 
-  /* Drawer / App semantic tokens mapped to warm espresso & copper glass */
-  --bg: #150b04;
-  --surface: #221108;
-  --surface-alt: #33190b;
-  --ink: #ffffff;
-  --ink-muted: rgba(255, 255, 255, 0.72);
-  --line: rgba(232, 180, 138, 0.24);
-  --accent: #c06b35;
-  --brass: #e8b48a;
-  --ok: #34d399;
-  --warn: #f59e0b;
-  --alert: #fb7185;
-
-  /* UI unit: 1440x900 design frame, contain-fit */
+  /* Responsive design units matching the scroll journey math */
   --u: min(calc(100vw / 1440), calc(100vh / 900));
-  /* Scene unit: 1600x900 (16:9) film frame, cover-fit */
   --s: max(calc(100vw / 1600), calc(100vh / 900));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ath: url("/media/athletes.webp");
 }
 
 @media (max-width: 820px), (max-aspect-ratio: 3/4) {
@@ -49,16 +39,16 @@
   --color-warn: var(--warn);
   --color-alert: var(--alert);
 
-  --font-display: var(--font-montserrat), system-ui, sans-serif;
-  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 html,
 body {
-  background-color: var(--stage);
-  color: var(--text);
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -69,14 +59,8 @@ a {
   touch-action: manipulation;
 }
 
-select option {
-  background: #221108;
-  color: #ffffff;
-}
-
 .font-display {
-  font-family: var(--font-montserrat), system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  font-family: var(--font-cormorant), Georgia, serif;
 }
 
 .tabular-nums-mono {
@@ -84,30 +68,42 @@ select option {
   font-variant-numeric: tabular-nums;
 }
 
-.cl-glass {
-  background: linear-gradient(160deg, rgba(60, 32, 16, 0.58), rgba(22, 11, 5, 0.68));
-  border: 1px solid rgba(232, 180, 138, 0.28);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border-radius: 16px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+/* Warm architectural frosted travertine glass */
+.ka-glass {
+  background: linear-gradient(160deg, rgba(255, 252, 248, 0.86), rgba(237, 231, 220, 0.78));
+  border: 1px solid rgba(255, 252, 248, 0.65);
+  backdrop-filter: blur(18px) saturate(1.18);
+  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+  border-radius: 22px;
+  box-shadow: 0 28px 64px rgba(30, 27, 24, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: var(--ink);
 }
 
-.cl-zone-more {
+.ka-glass-dark {
+  background: linear-gradient(160deg, rgba(38, 31, 25, 0.74), rgba(22, 18, 14, 0.8));
+  border: 1px solid rgba(232, 200, 152, 0.32);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border-radius: 22px;
+  box-shadow: 0 30px 64px rgba(15, 11, 8, 0.36);
+  color: #fffcf8;
+}
+
+.ka-zone-more {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.45s var(--ease);
 }
 
-.cl-zone.open .cl-zone-more {
+.ka-zone.open .ka-zone-more {
   grid-template-rows: 1fr;
 }
 
-.cl-zone-more > div {
+.ka-zone-more > div {
   overflow: hidden;
 }
 
-.cl-zone-coach {
+.ka-zone-coach {
   opacity: 0;
   pointer-events: none;
   transform: translateX(-6px);
@@ -116,65 +112,65 @@ select option {
     transform 0.35s var(--ease);
 }
 
-.cl-zone.open .cl-zone-coach {
+.ka-zone.open .ka-zone-coach {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(0);
 }
 
-.cl-plan.lift {
-  transform: perspective(1200px) rotateY(-6deg) translateY(-20px) scale(1.36) !important;
-  transform-origin: 30% 100%;
-  z-index: 10 !important;
+.ka-plan.lift {
+  transform: perspective(1200px) rotateY(-4deg) translateY(-18px) scale(1.26) !important;
+  transform-origin: 35% 100%;
+  z-index: 12 !important;
 }
 
-.cl-nav {
-  height: calc(90 * var(--u));
-  padding-left: calc(46 * var(--u));
-  padding-right: calc(26 * var(--u));
+.ka-nav {
+  height: 76px;
+  padding-left: 36px;
+  padding-right: 28px;
 }
 
-.cl-logo {
-  font-size: calc(27 * var(--u));
+.ka-logo {
+  font-size: 20px;
 }
 
-.cl-trial-pill {
-  height: calc(44 * var(--u));
-  padding-left: calc(22 * var(--u));
-  padding-right: calc(22 * var(--u));
-  font-size: calc(16 * var(--u));
+.ka-trial-pill {
+  height: 40px;
+  padding-left: 20px;
+  padding-right: 20px;
+  font-size: 13px;
 }
 
-.cl-hero {
-  left: calc(40 * var(--u));
-  bottom: calc(46 * var(--u));
+.ka-hero {
+  left: 44px;
+  bottom: 52px;
 }
 
-.cl-hero-h1 {
-  font-size: calc(82 * var(--u));
+.ka-hero-h1 {
+  font-size: clamp(3.1rem, 6.2vw, 5.8rem);
 }
 
 @media (max-width: 820px), (max-aspect-ratio: 3/4) {
-  .cl-nav {
-    height: 68px;
+  .ka-nav {
+    height: 66px;
     padding-left: 16px;
     padding-right: 14px;
   }
-  .cl-logo {
-    font-size: 18px;
+  .ka-logo {
+    font-size: 15px;
   }
-  .cl-trial-pill {
+  .ka-trial-pill {
     height: 36px;
     padding-left: 14px;
     padding-right: 14px;
     font-size: 12px;
   }
-  .cl-hero {
-    left: 18px;
-    bottom: 92px;
+  .ka-hero {
+    left: 20px;
+    bottom: 94px;
   }
-  .cl-hero-h1 {
-    font-size: 48px;
+  .ka-hero-h1 {
+    font-size: 52px;
   }
 }
 
@@ -229,12 +225,6 @@ select option {
     border: 1px solid #dfd7ca !important;
     box-shadow: none !important;
     margin: 0 !important;
-    background: #ffffff !important;
-    color: #1e1b18 !important;
-  }
-  .print-only-invoice * {
-    color: #1e1b18 !important;
-    border-color: #d6cfc2 !important;
-    background: transparent !important;
+    background: #fffcf8 !important;
   }
 }

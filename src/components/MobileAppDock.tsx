@@ -28,7 +28,7 @@ export function MobileAppDock({
     <nav
       aria-label="Mobile app navigation"
       data-testid="mobile-app-dock"
-      className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[rgba(232,180,138,0.22)] bg-[#150B04]/82 px-2 pt-2 backdrop-blur-xl md:hidden safe-pb"
+      className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[var(--surface)]/92 px-2 pt-2 backdrop-blur-xl md:hidden safe-pb"
     >
       <div className="mx-auto grid max-w-md grid-cols-4 gap-1.5">
         {items.map((item) => {
@@ -42,16 +42,14 @@ export function MobileAppDock({
               onClick={item.onClick}
               className={`flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl transition-colors active:scale-95 ${
                 item.id === "trial"
-                  ? "bg-[var(--apricot)] text-[#2a1406]"
+                  ? "bg-[var(--ink)] text-[var(--surface)]"
                   : active
-                    ? "bg-[var(--copper)]/28 text-[var(--apricot)]"
-                    : "text-white/70 hover:text-white"
+                    ? "bg-[var(--surface-alt)] text-[var(--ink)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
             >
               <Icon className="size-4" />
-              <span className="text-[10px] font-semibold uppercase tracking-wide leading-none">
-                {item.label}
-              </span>
+              <span className="text-[10px] font-medium leading-none">{item.label}</span>
             </button>
           );
         })}

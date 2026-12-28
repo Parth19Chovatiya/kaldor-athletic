@@ -1,20 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Montserrat, Outfit } from "next/font/google";
+import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { KaldorProvider } from "@/lib/kaldor-store";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
-const montserrat = Montserrat({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-  variable: "--font-montserrat",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
-const outfit = Outfit({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-outfit",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -26,14 +27,14 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "COPPERLINE GYM — 3D Fly-Through & Club Operating System",
+  title: "KALDOR ATHLETIC — Sunlit 3D Walk-Through & Club OS",
   description:
-    "Scroll down the dark timber and copper aisle, inspect Strength Zone and plans, and run your entire gym — Daily Desk, rotating QR Gate, Coach Studio, UPI-to-GST Billing, and installable PWA — in one web app.",
+    "Warm architectural strength club with a reversible scroll-driven 3D camera journey, live floor status, dynamic QR gate, Coach Studio, UPI-to-GST billing, and installable PWA.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Copperline",
+    statusBarStyle: "default",
+    title: "Kaldor",
   },
   formatDetection: {
     telephone: false,
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#150B04",
+  themeColor: "#F6F3EE",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -58,9 +59,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${outfit.variable} ${jetbrains.variable}`}
+      className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
-      <body className="bg-[var(--stage)] text-white selection:bg-[var(--apricot)] selection:text-[#2a1406]">
+      <body className="bg-[var(--bg)] text-[var(--ink)] selection:bg-[var(--accent)] selection:text-[var(--surface)]">
         <ServiceWorkerRegister />
         <KaldorProvider>{children}</KaldorProvider>
       </body>

@@ -220,14 +220,14 @@ export function MemberPassDrawer({
 
       {tab === "pass" ? (
         <div className="flex flex-col gap-5">
-          {/* Brushed Espresso & Copper Dynamic Keycard */}
-          <div className="rounded-3xl border border-[rgba(232,180,138,0.38)] bg-gradient-to-br from-[#341A0C] via-[#1C0D06] to-[#110803] p-6 text-white shadow-2xl">
+          {/* Brushed Espresso & Brass Dynamic Keycard */}
+          <div className="rounded-3xl border border-[var(--line)] bg-[#1E1B18] p-6 text-[#FFFCF8] shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--apricot)]">
-                  Copperline Gym
+                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--brass)]">
+                  Kaldor Athletic
                 </p>
-                <h3 className="font-display mt-1 text-3xl font-extrabold uppercase text-white">{activeMember.name}</h3>
+                <h3 className="font-display mt-1 text-3xl font-medium text-[#FFFCF8]">{activeMember.name}</h3>
                 <p className="tabular-nums-mono text-xs text-white/70">
                   {activeMember.code} · {activeMember.planName}
                 </p>
@@ -238,12 +238,12 @@ export function MemberPassDrawer({
             </div>
 
             <div className="mt-6 flex flex-col items-center gap-5 sm:flex-row">
-              <div className="rounded-2xl bg-white p-3.5 shadow-md">
+              <div className="rounded-2xl bg-[#FFFCF8] p-3.5 shadow-md">
                 <QRCodeSVG
                   value={qrState.token}
                   size={136}
-                  bgColor="#FFFFFF"
-                  fgColor="#150B04"
+                  bgColor="#FFFCF8"
+                  fgColor="#1E1B18"
                   level="M"
                 />
               </div>
@@ -261,7 +261,7 @@ export function MemberPassDrawer({
                     </p>
                     <p
                       data-testid="pass-qr-countdown"
-                      className="tabular-nums-mono mt-0.5 text-xl font-medium text-[var(--apricot)]"
+                      className="tabular-nums-mono mt-0.5 text-xl font-medium text-[var(--brass)]"
                     >
                       {formatMmSs(ttlLeft)}
                     </p>
