@@ -1,16 +1,12 @@
-const CACHE = "kaldor-athletic-v2";
+const CACHE = "copperline-gym-v1";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
+  "/media/plate.webp",
+  "/media/athletes.webp",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
-  "/images/hero-gym.jpg",
-  "/images/philosophy-studio.jpg",
-  "/images/space-weights.jpg",
-  "/images/space-conditioning.jpg",
-  "/images/space-recovery.jpg",
-  "/images/space-coaching.jpg",
 ];
 
 self.addEventListener("install", (event) => {

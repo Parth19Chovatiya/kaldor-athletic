@@ -100,7 +100,7 @@ export function TrialDrawer({ open, onClose, planInterest }: TrialDrawerProps) {
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-            Reserve a quiet, unhurried first session across all four sunlit bays. Towels, lockers, and herbal tea are prepared on arrival.
+            Reserve your first session across the Strength Zone, conditioning floor, and recovery bay. Towels and lockers are ready on arrival.
           </p>
 
           {planInterest ? (
@@ -129,7 +129,7 @@ export function TrialDrawer({ open, onClose, planInterest }: TrialDrawerProps) {
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 98250 00000"
+              placeholder="+91 ••••• 00000"
               data-testid="trial-phone-input"
               className="tabular-nums-mono rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition-colors focus:border-[var(--accent)]"
             />

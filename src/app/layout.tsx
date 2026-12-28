@@ -1,23 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import "lenis/dist/lenis.css";
+import { JetBrains_Mono, Montserrat, Outfit } from "next/font/google";
 import "./globals.css";
-import { SmoothScrollProvider } from "@/motion/SmoothScrollProvider";
 import { KaldorProvider } from "@/lib/kaldor-store";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
-const cormorant = Cormorant_Garamond({
+const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  weight: ["600", "700", "800", "900"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-outfit",
   display: "swap",
 });
 
@@ -29,14 +26,14 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KALDOR ATHLETIC — Sunlit Strength & Wellness Club",
+  title: "COPPERLINE GYM — 3D Fly-Through & Club Operating System",
   description:
-    "An architectural wellness and strength club built for quiet strength. Installable web app with dynamic QR member pass, coach studio, QR gate, and UPI/GST operations.",
+    "Scroll down the dark timber and copper aisle, inspect Strength Zone and plans, and run your entire gym — Daily Desk, rotating QR Gate, Coach Studio, UPI-to-GST Billing, and installable PWA — in one web app.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "Kaldor",
+    statusBarStyle: "black-translucent",
+    title: "Copperline",
   },
   formatDetection: {
     telephone: false,
@@ -51,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F6F3EE",
+  themeColor: "#150B04",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -61,13 +58,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`${montserrat.variable} ${outfit.variable} ${jetbrains.variable}`}
     >
-      <body className="bg-[var(--bg)] text-[var(--ink)] selection:bg-[var(--accent)] selection:text-[var(--surface)]">
+      <body className="bg-[var(--stage)] text-white selection:bg-[var(--apricot)] selection:text-[#2a1406]">
         <ServiceWorkerRegister />
-        <SmoothScrollProvider>
-          <KaldorProvider>{children}</KaldorProvider>
-        </SmoothScrollProvider>
+        <KaldorProvider>{children}</KaldorProvider>
       </body>
     </html>
   );

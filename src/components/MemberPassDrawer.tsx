@@ -220,15 +220,15 @@ export function MemberPassDrawer({
 
       {tab === "pass" ? (
         <div className="flex flex-col gap-5">
-          {/* Cream & Espresso Dynamic Keycard */}
-          <div className="rounded-3xl border border-[var(--line)] bg-[var(--ink)] p-6 text-[var(--surface)] shadow-xl">
+          {/* Brushed Espresso & Copper Dynamic Keycard */}
+          <div className="rounded-3xl border border-[rgba(232,180,138,0.38)] bg-gradient-to-br from-[#341A0C] via-[#1C0D06] to-[#110803] p-6 text-white shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--brass)]">
-                  Kaldor Athletic
+                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--apricot)]">
+                  Copperline Gym
                 </p>
-                <h3 className="font-display mt-1 text-3xl font-medium">{activeMember.name}</h3>
-                <p className="tabular-nums-mono text-xs text-[var(--surface)]/70">
+                <h3 className="font-display mt-1 text-3xl font-extrabold uppercase text-white">{activeMember.name}</h3>
+                <p className="tabular-nums-mono text-xs text-white/70">
                   {activeMember.code} · {activeMember.planName}
                 </p>
               </div>
@@ -238,47 +238,47 @@ export function MemberPassDrawer({
             </div>
 
             <div className="mt-6 flex flex-col items-center gap-5 sm:flex-row">
-              <div className="rounded-2xl bg-[var(--surface)] p-3.5 shadow-md">
+              <div className="rounded-2xl bg-white p-3.5 shadow-md">
                 <QRCodeSVG
                   value={qrState.token}
                   size={136}
-                  bgColor="#FFFCF8"
-                  fgColor="#1E1B18"
+                  bgColor="#FFFFFF"
+                  fgColor="#150B04"
                   level="M"
                 />
               </div>
               <div className="flex flex-1 flex-col gap-3 text-center sm:text-left">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--surface)]/60">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-white/60">
                       Validity
                     </p>
-                    <p className="tabular-nums-mono mt-0.5 text-xl font-medium">{daysLeft}d</p>
+                    <p className="tabular-nums-mono mt-0.5 text-xl font-medium text-white">{daysLeft}d</p>
                   </div>
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--surface)]/60">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-white/60">
                       QR rotates in
                     </p>
                     <p
                       data-testid="pass-qr-countdown"
-                      className="tabular-nums-mono mt-0.5 text-xl font-medium text-[var(--brass)]"
+                      className="tabular-nums-mono mt-0.5 text-xl font-medium text-[var(--apricot)]"
                     >
                       {formatMmSs(ttlLeft)}
                     </p>
                   </div>
                 </div>
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--surface)]/60">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-white/60">
                     Assigned time slot
                   </p>
-                  <p className="mt-0.5 text-xs text-[var(--surface)]/90">{activeMember.slot}</p>
+                  <p className="mt-0.5 text-xs text-white/90">{activeMember.slot}</p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)]/10 px-2.5 py-1 text-[11px] text-[var(--surface)]/85">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/90">
                     <Flame className="size-3 text-[var(--accent)]" />
                     <span className="tabular-nums-mono">{activeMember.complianceStreak}d</span> streak
                   </span>
-                  <span className="tabular-nums-mono rounded-full bg-[var(--surface)]/10 px-2.5 py-1 text-[11px] text-[var(--surface)]/85">
+                  <span className="tabular-nums-mono rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/90">
                     {activeMember.ptCreditsRemaining} PT left
                   </span>
                 </div>
@@ -286,10 +286,10 @@ export function MemberPassDrawer({
             </div>
 
             {/* Dynamic Token Actions */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--surface)]/15 pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4">
               <p
                 data-testid="pass-qr-token"
-                className="tabular-nums-mono truncate text-[10px] text-[var(--surface)]/65"
+                className="tabular-nums-mono truncate text-[10px] text-white/65"
                 title={qrState.token}
               >
                 {qrState.token}
@@ -299,7 +299,7 @@ export function MemberPassDrawer({
                   type="button"
                   onClick={() => void handleCopyToken()}
                   data-testid="pass-copy-token"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--surface)]/25 px-3 py-1 text-[11px] text-[var(--surface)] transition-colors hover:bg-[var(--surface)]/12"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/25 px-3 py-1 text-[11px] text-white transition-colors hover:bg-white/12"
                 >
                   <Copy className="size-3" />
                   {copiedToken ? "Copied" : "Copy Token"}
@@ -308,7 +308,7 @@ export function MemberPassDrawer({
                   type="button"
                   onClick={rotateToken}
                   data-testid="pass-rotate-token"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--surface)]/25 px-3 py-1 text-[11px] text-[var(--surface)] transition-colors hover:bg-[var(--surface)]/12"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/25 px-3 py-1 text-[11px] text-white transition-colors hover:bg-white/12"
                 >
                   <RefreshCw className="size-3" />
                   Rotate
